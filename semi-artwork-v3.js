@@ -82,20 +82,19 @@ function anim(c,m,q,p){if(!art[material(m)])return;render(c,m,q,'',Math.max(0,Ma
 function createModal(data,filename){
  let d=document.getElementById('semi-save-preview');if(!d){d=document.createElement('div');d.id='semi-save-preview';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-label','소장 이미지');
  d.style.cssText='position:fixed;inset:0;z-index:100;background:#151327ed;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:14px;gap:12px;color:#fff;overflow:auto;font-family:"Malgun Gothic",sans-serif;text-shadow:none';
- const close=document.createElement('button');close.type='button';close.textContent='×';close.setAttribute('aria-label','닫기');close.style.cssText='position:absolute;top:9px;right:12px;font-size:29px;line-height:1;padding:6px 11px;background:#211d39;border:1px solid #fff7;border-radius:50%;color:#fff;z-index:2';close.onclick=()=>d.remove();d.append(close);
+ const close=document.createElement('button');close.type='button';close.textContent='×';close.setAttribute('aria-label','닫기');close.style.cssText='position:absolute;top:9px;right:12px;font-size:29px;line-height:1;padding:6px 11px;background:#211d39;border:1px solid #fff7;border-radius:50%;color:#fff;z-index:2';close.onclick=()=>{const old=d.querySelector('#semi-save-image')?.src;if(old?.startsWith('blob:'))URL.revokeObjectURL(old);d.remove()};d.append(close);
  const image=document.createElement('img');image.id='semi-save-image';image.alt='완성된 올해의 한마디';image.style.cssText='display:block;width:auto;max-width:96%;height:auto;max-height:76dvh;object-fit:contain;border-radius:6px;box-shadow:0 4px 26px #0008;-webkit-touch-callout:default;user-select:auto';d.append(image);
  const controls=document.createElement('div');controls.style.cssText='display:flex;gap:10px;align-items:center;justify-content:center';const a=document.createElement('a');a.id='semi-save-link';a.textContent='이미지 저장';a.style.cssText='text-decoration:none;background:#fff9e8;color:#27213e;padding:10px 26px;border-radius:32px;font-weight:700';controls.append(a);d.append(controls);
  const tip=document.createElement('small');tip.textContent=matchMedia('(pointer:coarse)').matches?'이미지를 길게 눌러 저장할 수도 있어요.':'저장이 안 되면 이미지를 우클릭해 저장하세요.';tip.style.cssText='opacity:.76;font-size:12px;text-align:center';d.append(tip);document.body.append(d);
  }
- d.querySelector('#semi-save-image').src=data;const a=d.querySelector('#semi-save-link');a.href=data;a.download=filename;
+ const image=d.querySelector('#semi-save-image');if(image.src?.startsWith('blob:'))URL.revokeObjectURL(image.src);image.src=data;const a=d.querySelector('#semi-save-link');a.href=data;a.download=filename;
  return a;
 }
-function fileFromData(data,name){const [head,b64]=data.split(',');const type=head.match(/:(.*?);/)[1],b=atob(b64),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new File([u],name,{type})}
 function deliver(c,m,wall){
- const data=c.toDataURL('image/png'),filename='2027_올해의한마디_'+material(m)+(wall?'_배경화면':'_소장카드')+'.png';const a=createModal(data,filename);
- if(navigator.share&&navigator.canShare){try{const f=fileFromData(data,filename);if(navigator.canShare({files:[f]})){navigator.share({files:[f],title:'2027 올해의 한마디'}).catch(()=>{});return}}catch(e){}}
- // Desktop browsers receive the original PNG through a real link, directly in the click handler.
- if(!matchMedia('(pointer:coarse)').matches)a.click();
+ const filename='2027_올해의한마디_'+material(m)+(wall?'_배경화면':'_소장카드')+'.png';
+ c.toBlob(blob=>{if(!blob){alert('카드를 만들지 못했어요. 다시 눌러 주세요.');return}
+ const url=URL.createObjectURL(blob);createModal(url,filename);
+ },'image/png');
 }
 function save(m,q,name='',wall=false){
  m=material(m);
