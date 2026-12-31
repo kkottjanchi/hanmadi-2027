@@ -6,7 +6,7 @@ const old=window.SemiCraft;
 const art={},ready={};
 const material=m=>mats.includes(m)?m:'자개';
 function ensure(m){m=material(m);if(!ready[m])ready[m]=new Promise((resolve,reject)=>{
- const i=new Image();i.onload=()=>{art[m]=i;resolve(i)};i.onerror=()=>reject(new Error('소재 이미지를 불러오지 못했습니다'));i.src=m==='자개'?'그림/자개_꿈길.png?v=nacreJade2027':'그림/'+m+'_원본.jpg?v=original2027';
+ const i=new Image();i.onload=()=>{art[m]=i;resolve(i)};i.onerror=()=>reject(new Error('소재 이미지를 불러오지 못했습니다'));i.src=m==='자개'?'그림/자개_꿈길.png?v=nacreJade2027':m==='자수'?'그림/자수_꿈길.png?v=embroidery2027':'그림/'+m+'_원본.jpg?v=original2027';
  });return ready[m]}
 for(const m of mats)ensure(m).catch(()=>{});
 function surface(x,im,w,h){
@@ -40,13 +40,13 @@ function glyphTexture(ctx,m,w,h,lay,y,bright,progress){
  const {ls,s,mainFont,ratio}=lay,mainH=ls.length*s*1.37;
  const layer=document.createElement('canvas');layer.width=w;layer.height=Math.max(1,Math.ceil(mainH+24*ratio));const x=layer.getContext('2d'),lh=layer.height;
  const fill=x.createLinearGradient(0,0,w,lh);
- const colors=m==='자개'?(bright?['#20474b','#3d7477','#244d59','#39717b','#204c50']:['#fff4d0','#d9e6f1','#eec8ef','#a9f5ed','#fff7e4']):m==='자수'?(bright?['#592d49','#49334b','#723952','#324d5e']:['#f6e8ca','#f4d4ba','#e2bfc6','#fff3d7']):(bright?['#2f5264','#345f72','#51466a','#1d4f65']:['#f1df9d','#bde9df','#f8dea7','#cbddeb']);
+ const colors=m==='자개'?(bright?['#20474b','#3d7477','#244d59','#39717b','#204c50']:['#fff4d0','#d9e6f1','#eec8ef','#a9f5ed','#fff7e4']):m==='자수'?(bright?['#6b3c35','#795143','#885344','#68433a','#664437']:['#f6e8ca','#f4d4ba','#e2bfc6','#fff3d7']):(bright?['#2f5264','#345f72','#51466a','#1d4f65']:['#f1df9d','#bde9df','#f8dea7','#cbddeb']);
  colors.forEach((v,i)=>fill.addColorStop(i/(colors.length-1),v));x.fillStyle=fill;x.fillRect(0,0,w,lh);
  if(m==='자개'){
    let seed=19;const rnd=()=>((seed=(1664525*seed+1013904223)>>>0)/4294967296);
    const step=22*ratio;for(let yy=-step;yy<lh+step;yy+=step){for(let xx=-step;xx<w+step;xx+=step){const off=(Math.round(yy/step)%2)*step*.43;const px=xx+off;const k=rnd();x.beginPath();x.moveTo(px,yy);x.lineTo(px+step*(.7+k*.3),yy-step*.2);x.lineTo(px+step*1.15,yy+step*.88);x.lineTo(px+step*.2,yy+step*1.09);x.closePath();x.fillStyle=bright?(['rgba(198,245,229,','rgba(220,238,251,','rgba(243,213,198,'][Math.floor(k*3)]+(k*.24)+')'):('rgba(255,255,255,'+(k*.32)+')');x.fill();x.strokeStyle=bright?'#e2faf346':'#6b7cad52';x.lineWidth=.8*ratio;x.stroke()}}
  }else if(m==='자수'){
-   for(let i=-lh;i<w+lh;i+=2.8*ratio){x.beginPath();x.moveTo(i,0);x.lineTo(i+lh*.36,lh);x.strokeStyle=i%(8.4*ratio)<3*ratio?(bright?'#faf2cb67':'#fff7e8b0'):(bright?'#27152c55':'#7c4c5646');x.lineWidth=.8*ratio;x.stroke()}
+   for(let i=-lh;i<w+lh;i+=2.8*ratio){x.beginPath();x.moveTo(i,0);x.lineTo(i+lh*.36,lh);x.strokeStyle=i%(8.4*ratio)<3*ratio?(bright?'#ffe2ca80':'#fff7e8b0'):(bright?'#492c2555':'#7c4c5646');x.lineWidth=.8*ratio;x.stroke()}
  }else{
    const spec=x.createLinearGradient(0,0,0,lh);spec.addColorStop(0,'#fff7dca0');spec.addColorStop(.33,'#fff7e82d');spec.addColorStop(.58,'#19334728');spec.addColorStop(.8,'#fff5d245');spec.addColorStop(1,'#17232955');x.fillStyle=spec;x.fillRect(0,0,w,lh);
  }
@@ -55,7 +55,7 @@ function glyphTexture(ctx,m,w,h,lay,y,bright,progress){
  x.globalCompositeOperation='destination-in';x.drawImage(mask,0,0);x.globalCompositeOperation='source-over';
  ctx.save();ctx.font=mainFont;ctx.textAlign='center';ctx.textBaseline='top';ctx.shadowColor=bright?'#38263e36':'#0009';ctx.shadowBlur=3*ratio;ctx.shadowOffsetY=2*ratio;
  if(m==='칠보'){ctx.lineJoin='round';ctx.strokeStyle=bright?'#8e592e':'#e6bf6b';ctx.lineWidth=3.4*ratio;let oy=y+7*ratio;for(const line of ls){ctx.strokeText(line,w/2,oy);oy+=s*1.37}}
- else if(m==='자개'&&bright){ctx.strokeStyle='#173e4080';ctx.lineWidth=1.2*ratio;let oy=y+7*ratio;for(const line of ls){ctx.strokeText(line,w/2,oy);oy+=s*1.37}}else if(m==='자수'){ctx.strokeStyle=bright?'#59334777':'#cfaa8066';ctx.lineWidth=1.8*ratio;let oy=y+7*ratio;for(const line of ls){ctx.strokeText(line,w/2,oy);oy+=s*1.37}}
+ else if(m==='자개'&&bright){ctx.strokeStyle='#173e4080';ctx.lineWidth=1.2*ratio;let oy=y+7*ratio;for(const line of ls){ctx.strokeText(line,w/2,oy);oy+=s*1.37}}else if(m==='자수'){ctx.strokeStyle=bright?'#663c2d88':'#cfaa8066';ctx.lineWidth=1.8*ratio;let oy=y+7*ratio;for(const line of ls){ctx.strokeText(line,w/2,oy);oy+=s*1.37}}
  ctx.shadowBlur=0;ctx.shadowOffsetY=0;
  const reveal=Math.max(0,Math.min(1,progress));if(reveal<1){ctx.save();ctx.beginPath();ctx.rect(0,y,w*reveal,lh);ctx.clip();ctx.drawImage(layer,0,y);ctx.restore()}else ctx.drawImage(layer,0,y);
  ctx.restore();return y+mainH+12*ratio;
@@ -66,10 +66,10 @@ function render(c,m,q,name='',progress=1){
  else surface(x,im,w,h);
  if(!q)return c;
  const bright=lightField(x,w,h),lay=layout(x,q,w,h),r=lay.ratio;
- const start=Math.max(h*.25,h*(m==='자개'?.40:.47)-lay.total*.5);
+ const start=Math.max(h*.25,h*(m==='자개'||m==='자수'?.40:.47)-lay.total*.5);
  let y=glyphTexture(x,m,w,h,lay,start,bright,progress);
  if(progress<.7)return c;
- x.textAlign='center';x.textBaseline='top';x.fillStyle=bright?(m==='자개'?'#285559':'#322b42'):'#fff9eb';x.shadowColor=bright?'#faf4de88':'#0b072b99';x.shadowBlur=3*r;
+ x.textAlign='center';x.textBaseline='top';x.fillStyle=bright?(m==='자개'?'#285559':m==='자수'?'#70493d':'#322b42'):'#fff9eb';x.shadowColor=bright?'#faf4de88':'#0b072b99';x.shadowBlur=3*r;
  if(lay.subs.length){y+=19*r;x.font='400 '+Math.max(26*r,lay.s*.49)+'px '+fonts.ko;for(const s of lay.subs){x.fillText(s,w/2,y);y+=36*r}}
  y+=24*r;x.font='400 '+29*r+'px '+fonts.ko;for(const s of lay.src){x.fillText(s,w/2,y);y+=38*r}
  if(name){x.font='500 '+28*r+'px '+fonts.ko;x.fillText(name.slice(0,12)+'에게',w/2,h*.22)}
