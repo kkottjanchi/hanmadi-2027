@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>2027 올해의 한마디</title>
+<meta property="og:title" content="2027 올해의 한마디"><meta property="og:description" content="한 해를 살아갈 한 마디를 뽑아 보세요."><meta property="og:image" content="그림/1_입장.jpg">
+<style>
+/* 움직임만 있는 판. 모양은 그림 폴더(그림/)에 챗지피티 그림을 넣으면 입혀진다. 그림이 없으면 흰 바탕에 선만 보인다 */
+*{box-sizing:border-box}html,body{margin:0;height:100%}body{font-family:'Malgun Gothic','Apple SD Gothic Neo',sans-serif;color:#111;background:#fff;word-break:keep-all;line-height:1.55}
+main{max-width:480px;margin:0 auto;min-height:100%;position:relative}
+section{display:none;min-height:100vh;min-height:100dvh;padding:56px 24px 32px;background-size:cover;background-position:center;flex-direction:column;align-items:center;text-align:center}
+section.켬{display:flex}
+body.그림있음 section{color:#fff;text-shadow:0 1px 10px rgba(0,0,30,.55)}
+h1,h2{font-weight:500;margin:0}h1{font-size:34px}h2{font-size:24px}.해{letter-spacing:.3em;font-size:18px}
+.밑{margin-top:auto;width:100%}
+button{font:inherit;color:inherit;cursor:pointer;background:transparent;border:1.5px solid currentColor;padding:13px 18px;border-radius:999px}
+button:disabled{opacity:.4;cursor:default}
+.주{background:#fff;color:#111;border-color:#fff;text-shadow:none;font-weight:700;min-width:60%}body:not(.그림있음) .주{background:#111;color:#fff;border-color:#111}
+.표지판들{display:grid;grid-template-columns:1fr 1fr;gap:18px 14px;width:100%;margin-top:48px}
+.표지판{border-radius:6px;padding:22px 8px;font-size:20px}.표지판 small{display:block;font-size:12px;opacity:.8}
+.기계{margin-top:28px;width:230px;position:relative}
+.기계 .몸{border:2px solid currentColor;border-radius:14px;height:250px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding-bottom:14px;gap:10px}
+.기계 img{width:100%;display:block}
+/* 기계 그림이 있으면: 그림 속 손잡이와 종이 입구 자리에 보이지 않는 단추를 겹친다 */
+#장3{position:relative}#손잡이안내{margin:6px 0 0}
+.기계.그림{position:absolute;margin:0}
+.기계.그림 .몸{position:absolute;left:0;top:0;width:100%;height:100%;border:0;padding:0;display:block}
+.기계.그림 #손잡이{position:absolute;left:49.8%;top:68.9%;width:34%;height:auto;aspect-ratio:1;transform:translate(-50%,-50%);opacity:0;transition:none}
+.기계.그림.돎 img{animation:흔 1s ease}@keyframes 흔{0%,100%{transform:rotate(0)}15%{transform:rotate(-3deg)}35%{transform:rotate(3deg)}55%{transform:rotate(-2deg)}75%{transform:rotate(2deg)}}
+.기계.그림 .출구{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.기계.그림 #종이{pointer-events:auto;left:49.8%;top:83.2%;width:24%;height:auto;aspect-ratio:4/5;transform:translate(-50%,0) scale(.15);opacity:0;border:0;background:#fbf3e4;box-shadow:0 6px 18px rgba(20,15,60,.45);font-weight:700}
+.기계.그림 #종이{transition:top .9s cubic-bezier(.3,1.3,.5,1),transform .9s cubic-bezier(.3,1.3,.5,1),opacity .4s}
+.기계.그림 #종이.나옴{animation:none;top:92%;transform:translate(-50%,0) scale(1);opacity:1}
+#손잡이{width:74px;height:74px;border-radius:50%;padding:0;font-size:13px;transition:transform 1s ease}#손잡이.돎{transform:rotate(360deg)}
+.출구{height:96px;width:100%;position:relative;overflow:hidden}
+#종이{position:absolute;left:calc(50% - 34px);top:-90px;width:68px;height:84px;background:#fff;color:#111;border:1.5px solid #111;border-radius:3px;font-size:12px;padding:0;text-shadow:none}
+#종이.나옴{animation:나 .9s cubic-bezier(.3,1.3,.5,1) forwards}@keyframes 나{to{top:6px}}
+.과정{position:fixed;inset:0;background:rgba(10,10,40,.92);color:#fff;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;z-index:5}.과정.켬{display:flex}
+/* 갈림길 그림이 있으면: 단추를 그림 속 표지판 한가운데에 겹친다. 판·테두리 없이 글자만 */
+#장2{position:relative}
+body.그림있음{background:#1f1d45}
+#장4 .줄{gap:6px}#장4 .줄 button{border:0;text-decoration:underline;text-underline-offset:4px;padding:8px 10px}
+body.그림있음 #가기{background:rgba(255,249,232,.2);border:1.5px solid rgba(255,249,232,.85);color:#fff9e8;text-shadow:0 1px 10px #16233d;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);box-shadow:none;letter-spacing:.08em}
+#장2.표지판맞춤 .표지판들{position:static;display:block;margin:0}
+#장2.표지판맞춤 .표지판{position:absolute;transform:translate(-50%,-50%);background:transparent!important;border:0!important;color:#2c2458!important;text-shadow:none!important;font-weight:700;font-size:21px;padding:26px 30px;border-radius:0;white-space:nowrap}
+#장2.표지판맞춤 .표지판 small{font-size:11px;font-weight:400}
+.재료들{display:flex;gap:10px}.재료들 button{min-width:84px;padding:18px 10px}
+#과정영상{max-width:86%;max-height:50vh;display:none}
+.막대{width:60%;max-width:260px;height:6px;border:1px solid #fff}.막대 i{display:block;height:100%;width:0;background:#fff}
+#말{font-size:24px;white-space:pre-line;margin-top:18vh}#원문{font-size:15px;font-style:italic;margin-top:14px;white-space:pre-line}#출처{font-size:13px;margin-top:14px}
+.작게{font-size:13px}.알림{display:none;font-size:14px;margin:10px 0}.줄{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+</style></head><body><main>
+
+<section id="장1" class="켬"><p class="해">2027</p><h1>올해의 한마디</h1>
+  <div class="밑"><button class="주" id="가기">만나러 가기 <span aria-hidden="true">→</span></button></div></section>
+
+<section id="장2"><h2>어디에서<br>만나고 싶어요?</h2>
+  <div class="표지판들" id="표지판들"></div></section>
+
+<section id="장3"><h2>한마디를<br>뽑아보세요</h2>
+  <div class="기계" id="기계"><img id="기계그림" src="그림/기계.png" alt="" onerror="this.remove()">
+    <div class="몸"><button id="손잡이" aria-label="손잡이 돌리기">돌리기</button></div>
+    <div class="출구"><button id="종이" aria-label="종이 열기">열기</button></div></div>
+  <p class="작게" id="손잡이안내">손잡이를 눌러 돌려 주세요</p>
+  <div class="밑"><button id="뒤로" class="작게">다른 길로</button></div></section>
+
+<section id="장4"><div id="말"></div><div id="원문"></div><div id="출처"></div>
+  <div class="밑"><input id="이름" maxlength="12" placeholder="누구에게 줄까요? (안 써도 됩니다)" style="font:inherit;width:78%;padding:11px 14px;margin-bottom:12px;border:1.5px solid currentColor;border-radius:999px;background:rgba(255,255,255,.85);color:#111;text-align:center"><br><button class="주" id="소장">소장하기 · 500원</button>
+    <div class="줄"><button id="바탕" class="작게">휴대폰 바탕화면으로 소장 · 500원</button></div>
+    <p class="작게" id="시범" style="margin:8px 0 0">지금은 시범 기간이라 돈을 받지 않고 드립니다.</p>
+    <div class="줄"><button id="더알기" class="작게">이 말, 더 알고 싶어요</button><button id="다른길" class="작게">다른 길에서 뽑기</button></div>
+    <p class="알림" id="알림">곧 열립니다. 설명과 바탕화면을 준비하고 있어요.</p></div></section>
+
+<div class="과정" id="과정">
+  <div id="재료고름"><div class="재료들"><button data-m="자개">자개</button><button data-m="자수">자수</button><button data-m="칠보">칠보</button></div></div>
+  <div id="만드는중" style="display:none;flex-direction:column;align-items:center;gap:14px;width:100%"><video id="과정영상" muted playsinline></video><div id="만드는말"></div><div class="막대"><i id="진행"></i></div><button id="건너뛰기" class="작게">건너뛰기</button></div>
+</div>
+
+</main><script src="semi-wallpaper.js"></script><script>
+// ── 고쳐 쓰는 값 ──
+const 설정={ 소장값:500, 송금_링크:'', 과정시간:8000, 저장이름:'올해의한마디2027_v2' };
+// 뽑기는 무료, 소장하기가 500원. 송금_링크가 비어 있으면 소장하기는 바로 저장된다(시범). 링크를 넣으면 송금 화면이 먼저 열리고, 돌아와서 한 번 더 누르면 저장된다.
+const 칸={"성경":[["여호와는 나의 목자시니 내가 부족함이 없으리로다","시편 23:1",""],["너의 길을 여호와께 맡기라 저를 의지하면 저가 이루시고","시편 37:5",""],["하나님은 우리의 피난처시요 힘이시니 환난 중에 만날 큰 도움이시라","시편 46:1",""],["내가 산을 향하여 눈을 들리라 나의 도움이 어디서 올꼬 나의 도움이 천지를 지으신 여호와에게서로다","시편 121:1-2",""],["눈물을 흘리며 씨를 뿌리는 자는 기쁨으로 거두리로다","시편 126:5",""],["너는 마음을 다하여 여호와를 의뢰하고 네 명철을 의지하지 말라 너는 범사에 그를 인정하라 그리하면 네 길을 지도하시리라","잠언 3:5-6",""],["사람이 마음으로 자기의 길을 계획할지라도 그 걸음을 인도하는 자는 여호와시니라","잠언 16:9",""],["오직 여호와를 앙망하는 자는 새 힘을 얻으리니 독수리의 날개치며 올라감 같을 것이요 달음박질하여도 곤비치 아니하겠고 걸어가도 피곤치 아니하리로다","이사야 40:31",""],["두려워 말라 내가 너와 함께 함이니라 놀라지 말라 나는 네 하나님이 됨이니라 내가 너를 굳세게 하리라 참으로 너를 도와 주리라 참으로 나의 의로운 오른손으로 너를 붙들리라","이사야 41:10",""],["보라, 내가 새 일을 행하리니 이제 나타낼 것이라 너희가 그것을 알지 못하겠느냐 정녕히 내가 광야에 길과 사막에 강을 내리니","이사야 43:19",""],["일어나라 빛을 발하라 이는 네 빛이 이르렀고 여호와의 영광이 네 위에 임하였음이니라","이사야 60:1",""],["나 여호와가 말하노라 너희를 향한 나의 생각은 내가 아나니 재앙이 아니라 곧 평안이요 너희 장래에 소망을 주려 하는 생각이라","예레미야 29:11",""],["너는 내게 부르짖으라 내가 네게 응답하겠고 네가 알지 못하는 크고 비밀한 일을 네게 보이리라","예레미야 33:3",""],["여호와의 자비와 긍휼이 무궁하시므로 우리가 진멸되지 아니함이니이다 이것이 아침마다 새로우니 주의 성실이 크도소이다","예레미야애가 3:22-23",""],["여호와 그가 네 앞서 행하시며 너와 함께 하사 너를 떠나지 아니하시며 버리지 아니하시리니 너는 두려워 말라 놀라지 말라","신명기 31:8",""],["사람아 주께서 선한 것이 무엇임을 네게 보이셨나니 여호와께서 네게 구하시는 것이 오직 공의를 행하며 인자를 사랑하며 겸손히 네 하나님과 함께 행하는 것이 아니냐","미가 6:8",""],["너의 하나님 여호와가 너의 가운데 계시니 그는 구원을 베푸실 전능자시라 그가 너로 인하여 기쁨을 이기지 못하여 하시며 너를 잠잠히 사랑하시며 너로 인하여 즐거이 부르며 기뻐하시리라 하리라","스바냐 3:17",""],["너희는 세상의 빛이라 산 위에 있는 동네가 숨기우지 못할 것이요","마태복음 5:14",""],["너희는 먼저 그의 나라와 그의 의를 구하라 그리하면 이 모든 것을 너희에게 더하시리라","마태복음 6:33",""],["수고하고 무거운 짐진 자들아 다 내게로 오라 내가 너희를 쉬게 하리라","마태복음 11:28",""],["평안을 너희에게 끼치노니 곧 나의 평안을 너희에게 주노라 내가 너희에게 주는 것은 세상이 주는 것 같지 아니하니라 너희는 마음에 근심도 말고 두려워하지도 말라","요한복음 14:27",""],["우리가 알거니와 하나님을 사랑하는 자 곧 그 뜻대로 부르심을 입은 자들에게는 모든 것이 합력하여 선을 이루느니라","로마서 8:28",""],["소망 중에 즐거워하며 환난 중에 참으며 기도에 항상 힘쓰며","로마서 12:12",""],["그런즉 믿음, 소망, 사랑, 이 세가지는 항상 있을 것인데 그 중에 제일은 사랑이라","고린도전서 13:13",""],["그런즉 누구든지 그리스도 안에 있으면 새로운 피조물이라 이전 것은 지나갔으니 보라 새것이 되었도다","고린도후서 5:17",""],["우리가 선을 행하되 낙심하지 말지니 피곤하지 아니하면 때가 이르매 거두리라","갈라디아서 6:9",""],["아무 것도 염려하지 말고 오직 모든 일에 기도와 간구로 너희 구할 것을 감사함으로 하나님께 아뢰라 그리하면 모든 지각에 뛰어난 하나님의 평강이 그리스도 예수 안에서 너희 마음과 생각을 지키시리라","빌립보서 4:6-7",""],["내게 능력 주시는 자 안에서 내가 모든 것을 할 수 있느니라","빌립보서 4:13",""],["항상 기뻐하라 쉬지 말고 기도하라 범사에 감사하라 이는 그리스도 예수 안에서 너희를 향하신 하나님의 뜻이니라","데살로니가전서 5:16-18",""],["믿음은 바라는 것들의 실상이요 보지 못하는 것들의 증거니","히브리서 11:1",""]],"불경":[["마음이 모든 것에 앞선다. 마음이 주인이고, 모든 것은 마음에서 만들어진다.","법구경 1",""],["원한은 원한으로 풀리지 않는다. 원한을 내려놓을 때에만 풀린다. 이것은 오래된 진리다.","법구경 5",""],["남의 허물, 남이 한 일과 하지 않은 일을 보지 말고, 내가 한 일과 하지 않은 일을 보라.","법구경 50",""],["단단한 바위가 바람에 흔들리지 않듯, 지혜로운 사람은 비난에도 칭찬에도 흔들리지 않는다.","법구경 81",""],["쓸모없는 말 천 마디보다, 들으면 마음이 고요해지는 한 마디가 낫다.","법구경 100",""],["싸움터에서 백만 명을 이기는 것보다 자기 하나를 이기는 사람이 가장 크게 이긴 사람이다.","법구경 103",""],["'내게는 오지 않겠지' 하며 작은 선을 가볍게 여기지 말라. 한 방울씩 떨어지는 물이 항아리를 채운다.","법구경 122",""],["자기야말로 자기가 기댈 곳이다. 다른 누가 기댈 곳이 되겠는가.","법구경 160",""],["어떤 악도 짓지 않고, 선을 두루 행하고, 자기 마음을 맑히는 것. 이것이 깨달은 이들의 가르침이다.","법구경 183",""],["건강이 가장 큰 이익이고, 만족이 가장 큰 재산이며, 믿음이 가장 가까운 친척이다.","법구경 204",""],["성냄은 온화함으로 이기고, 악은 선으로 이기고, 인색함은 베풂으로 이기고, 거짓은 진실로 이겨라.","법구경 223",""],["힘써 걷는 것은 그대들 자신의 몫이다. 깨달은 이들은 길을 가리킬 뿐이다.","법구경 276",""],["소리에 놀라지 않는 사자처럼, 그물에 걸리지 않는 바람처럼, 물에 젖지 않는 연꽃처럼, 무소의 뿔처럼 혼자서 가라.","숫타니파타 · 무소의 뿔 경",""],["살아 있는 모든 것은 다 행복하라, 평안하라, 안락하라.","숫타니파타 · 자애경",""]],"시철학":[["모든 죽어 가는 것을 사랑해야지\n그리고 나한테 주어진 길을\n걸어가야겠다.","윤동주 「서시」",""],["내를 건너서 숲으로\n고개를 넘어서 마을로\n\n어제도 가고 오늘도 갈\n나의 길 새로운 길","윤동주 「새로운 길」",""],["우리는 만날 때에 떠날 것을 염려하는 것과 같이 떠날 때에 다시 만날 것을 믿습니다.","한용운 「님의 침묵」",""],["동방은 하늘도 다 끝나고\n비 한 방울 내리잖는 그 땅에도\n오히려 꽃은 빨갛게 피지 않는가","이육사 「꽃」",""],["지금 눈 내리고\n매화 향기 홀로 아득하니\n내 여기 가난한 노래의 씨를 뿌려라","이육사 「광야」",""],["모란이 피기까지는\n나는 아직 나의 봄을 기다리고 있을 테요","김영랑 「모란이 피기까지는」",""],["덕은 외롭지 않다.\n반드시 이웃이 있다.","논어 · 이인","德不孤 必有隣"],["세 사람이 길을 가면 그 가운데 반드시 내 스승이 있다.","논어 · 술이","三人行 必有我師焉"],["아는 사람은 좋아하는 사람만 못하고, 좋아하는 사람은 즐기는 사람만 못하다.","논어 · 옹야","知之者不如好之者 好之者不如樂之者"],["잘못하고도 고치지 않는 것, 그것을 잘못이라 한다.","논어 · 위령공","過而不改 是謂過矣"],["날이 추워진 뒤에야 소나무와 잣나무가 늦게 시듦을 안다.","논어 · 자한","歲寒然後知松柏之後凋也"],["천 리 길도 발밑에서 시작된다.","도덕경 64장","千里之行 始於足下"],["가장 좋은 것은 물과 같다. 물은 만물을 이롭게 하면서 다투지 않는다.","도덕경 8장","上善若水 水善利萬物而不爭"],["남을 아는 사람은 지혜롭고, 자기를 아는 사람은 밝다.","도덕경 33장","知人者智 自知者明"],["만족할 줄 아는 사람이 넉넉한 사람이다.","도덕경 33장","知足者富"],["먼 곳에 가려면 반드시 가까운 데서 출발한다.","중용 15장","行遠必自邇"],["낙숫물이 댓돌을 뚫는다.","속담",""],["백지장도 맞들면 낫다.","속담",""],["가는 말이 고와야 오는 말이 곱다.","속담",""],["쥐구멍에도 볕 들 날 있다.","속담",""],["하늘이 무너져도 솟아날 구멍이 있다.","속담",""],["콩 심은 데 콩 나고 팥 심은 데 팥 난다.","속담",""],["구슬이 서 말이라도 꿰어야 보배.","속담",""],["비 온 뒤에 땅이 굳어진다.","속담",""],["오늘을 붙잡아라.","호라티우스 「송가」 1.11","Carpe diem"],["시작한 사람은 이미 반을 했다.","호라티우스 「서간」 1.2.40","Dimidium facti qui coepit habet"],["감히 알려고 하라.","호라티우스 「서간」 1.2.40","Sapere aude"],["할 수 있다고 믿기에 할 수 있다.","베르길리우스 「아이네이스」 5.231","Possunt, quia posse videntur"],["언젠가는 이 일도 즐겁게 떠올리리라.","베르길리우스 「아이네이스」 1.203","Forsan et haec olim meminisse iuvabit"],["견뎌라, 좋은 날을 위해 너희를 아껴 두어라.","베르길리우스 「아이네이스」 1.207","Durate, et vosmet rebus servate secundis"],["사랑은 모든 것을 이긴다.","베르길리우스 「목가」 10.69","Omnia vincit Amor"],["시간은 돌이킬 수 없이 달아난다.","베르길리우스 「농경시」 3.284","Fugit irreparabile tempus"],["땅에서 별까지 가는 길은 순하지 않다.","세네카 「미친 헤라클레스」 437","Non est ad astra mollis e terris via"],["사람은 가르치면서 배운다.","세네카 「서간」 7.8","Homines dum docent discunt"],["희망은 깃털 달린 것,\n영혼에 내려앉아\n말 없는 노래를 부르고\n결코 그치지 않는다.","에밀리 디킨슨","“Hope” is the thing with feathers"],["꿈 없는 가장 큰 사람이 되느니,\n꿈을 가진 가장 작은 사람이 되겠다.","칼릴 지브란 「모래와 거품」","I would be the least among men with dreams and the desire to fulfill them, rather than the greatest with no dreams and no desires."]]};
+const 길=[['성경','성경'],['불경','불경'],['시철학','시·철학'],['모두','모두']];
+const $=id=>document.getElementById(id);
+let 고른=null, 돎=null;
+const 기록={읽기(){try{return JSON.parse(localStorage.getItem(설정.저장이름)||'{}')}catch(e){return {}}},쓰기(v){try{localStorage.setItem(설정.저장이름,JSON.stringify(v))}catch(e){}}};
+function 장(n){document.querySelectorAll('section').forEach(x=>x.classList.toggle('켬',x.id==='장'+n));window.scrollTo(0,0); if(n===2&&typeof 표지판맞추기==='function')표지판맞추기(); if(n===3&&typeof 기계맞추기==='function')기계맞추기()}
+// 배경 그림이 실제로 있으면 글자를 흰색으로
+SEMI2027.attach(); if(decodeURIComponent(location.hash).indexOf('낮')>-1){SEMI2027.setTheme('day')}
+// 표지판 자리(원본 그림에 대한 백분율, 챗지피티가 그림에서 잰 값). 배경이 cover로 잘려도 따라가게 계산한다
+const 표지판자리={성경:[24,41.5],불경:[76,41.5],시철학:[24,62.2],모두:[77,62.2]};
+async function 표지판맞추기(){const 뒤=await SEMI2027.backdrop(2).catch(()=>null); const 판=$('장2'); if(!뒤){판.classList.remove('표지판맞춤');return}
+  판.classList.add('표지판맞춤'); const 폭=판.clientWidth, 높=판.clientHeight; if(!폭||!높)return; const iw=뒤.im.naturalWidth, ih=뒤.im.naturalHeight, 비=Math.max(폭/iw,높/ih), 왼=(폭-iw*비)/2, 위=(높-ih*비)/2;
+  document.querySelectorAll('.표지판').forEach(b=>{const 자=표지판자리[b.dataset.k]; if(!자)return; b.style.left=(왼+iw*비*자[0]/100)+'px'; b.style.top=(위+ih*비*자[1]/100)+'px'})}
+addEventListener('resize',표지판맞추기);
+// 기계를 뽑기 배경의 섬 위에 올린다(배경 원본 기준 발 자리 50%, 72%)
+async function 기계맞추기(){const 기=$('기계'); if(!기.classList.contains('그림'))return; const 판=$('장3'), 폭=판.clientWidth, 높=판.clientHeight; if(!폭||!높)return;
+  const 뒤=await SEMI2027.backdrop(3).catch(()=>null); let w, 발x=폭/2, 발y=높*.72;
+  if(뒤){const iw=뒤.im.naturalWidth, ih=뒤.im.naturalHeight, 비=Math.max(폭/iw,높/ih); 발x=(폭-iw*비)/2+iw*비*.5; 발y=(높-ih*비)/2+ih*비*.72; w=iw*비*.56} else w=폭*.56;
+  w=Math.min(w,(발y-150)*.75/.97); const h=w*4/3; 기.style.width=w+'px'; 기.style.left=(발x-w/2)+'px'; 기.style.top=(발y-h*.97)+'px'}
+addEventListener('resize',기계맞추기); // 낮·밤 배경은 챗지피티 모듈(semi-wallpaper.js)이 끼운다
+{const 기그=$('기계그림'); if(기그){const 됨=()=>{$('기계').classList.add('그림');기계맞추기()}; if(기그.complete&&기그.naturalWidth)됨(); else 기그.addEventListener('load',됨)}}
+$('가기').onclick=()=>장(2);
+길.forEach(([k,이름])=>{const b=document.createElement('button');b.className='표지판';b.dataset.k=k;b.innerHTML=이름+(기록.읽기()[k]?'<small>뽑은 한마디 보기</small>':'');
+  b.onclick=()=>{고른=k; if(기록.읽기()[k]){보이기();return} 뽑기준비(); 장(3)}; $('표지판들').appendChild(b)});
+function 뽑기준비(){$('손잡이').disabled=false;$('손잡이').classList.remove('돎');$('기계').classList.remove('돎');$('손잡이안내').textContent='손잡이를 눌러 돌려 주세요';$('종이').classList.remove('나옴')}
+function 뽑기(k){const r=기록.읽기(); if(!r[k]){let 창=k; if(k==='모두'){const 전체=[];for(const c in 칸)칸[c].forEach((_,i)=>전체.push([c,i]));r[k]=전체[Math.floor(Math.random()*전체.length)]} else r[k]=[창,Math.floor(Math.random()*칸[창].length)]; 기록.쓰기(r)} return r[k]}
+$('손잡이').onclick=()=>{$('손잡이').disabled=true;$('손잡이').classList.add('돎');$('기계').classList.add('돎');뽑기(고른);setTimeout(()=>{$('종이').classList.add('나옴');$('손잡이안내').textContent='나온 종이를 눌러 열어 보세요'},1000)};
+$('종이').onclick=()=>{$('재료고름').style.display='block';$('만드는중').style.display='none';$('과정').classList.add('켬')};
+document.querySelectorAll('.재료들 button').forEach(b=>b.onclick=()=>만들기(b.dataset.m));
+function 만들기(재료){const r=기록.읽기(); r[고른][2]=재료; 기록.쓰기(r);
+  $('재료고름').style.display='none';$('만드는중').style.display='flex';$('만드는말').textContent=재료+(재료==='자수'?'로 놓는 중':'로 만드는 중');$('진행').style.width='0';
+  const 영=$('과정영상');영.style.display='none';영.oncanplay=()=>{영.style.display='block';영.play().catch(()=>{})};영.onerror=()=>{영.style.display='none'};영.src='그림/과정_'+재료+'.mp4';
+  const 시작=Date.now();clearInterval(돎);돎=setInterval(()=>{const 비=Math.min(1,(Date.now()-시작)/설정.과정시간);$('진행').style.width=비*100+'%';if(비>=1){clearInterval(돎);보이기()}},50)}
+$('건너뛰기').onclick=()=>{clearInterval(돎);보이기()};
+function 지금(){const [창,번]=기록.읽기()[고른];return 칸[창][번]}
+function 지금재료(){return 기록.읽기()[고른][2]||''}
+let 보냄=false;
+function 보이기(){보냄=false;$('소장').textContent='소장하기 · '+설정.소장값+'원';$('바탕').textContent='휴대폰 바탕화면으로 소장 · '+설정.소장값+'원';$('시범').style.display=설정.송금_링크?'none':'block';$('과정').classList.remove('켬');const 한=지금();$('말').textContent=한[0];$('원문').textContent=한[2];$('출처').textContent=한[1];$('알림').style.display='none';장(4)}
+$('더알기').onclick=()=>{$('알림').style.display='block'};
+$('뒤로').onclick=$('다른길').onclick=()=>{document.querySelectorAll('.표지판').forEach(b=>{if(기록.읽기()[b.dataset.k]&&!b.querySelector('small'))b.innerHTML+='<small>뽑은 한마디 보기</small>'});장(2)};
+// 소장하기: 1080x1350 그림으로 저장. 배경 그림(그림/4_한마디.jpg)이 있으면 그 위에, 없으면 흰 바탕
+function 줄나눔(x,글,폭){const 결과=[];for(const 문단 of 글.split('\n')){let 줄='';for(const 낱 of 문단.split(' ')){const 시=줄?줄+' '+낱:낱;if(x.measureText(시).width>폭&&줄){결과.push(줄);줄=낱}else 줄=시}결과.push(줄)}return 결과}
+function 카드그리기(배경){const 한=지금();const c=document.createElement('canvas');c.width=1080;c.height=1350;const x=c.getContext('2d');
+  if(배경){const 비=Math.max(1080/배경.width,1350/배경.height);const w=배경.width*비,h=배경.height*비;x.drawImage(배경,(1080-w)/2,(1350-h)/2,w,h);x.fillStyle='#fff';x.shadowColor='rgba(0,0,30,.6)';x.shadowBlur=18}else{x.fillStyle='#fff';x.fillRect(0,0,1080,1350);x.fillStyle='#111'}
+  x.textAlign='center';let 크기=68,줄들;do{x.font='500 '+크기+'px "Malgun Gothic",sans-serif';줄들=줄나눔(x,한[0],880);if(줄들.length*크기*1.5<=560)break;크기-=4}while(크기>30);
+  let y=330+크기;for(const 줄 of 줄들){x.fillText(줄,540,y);y+=크기*1.5}
+  if(한[2]){x.font='italic 32px Georgia,"Malgun Gothic",serif';y+=16;for(const 줄 of 줄나눔(x,한[2],880)){x.fillText(줄,540,y);y+=46}}
+  x.font='28px "Malgun Gothic",sans-serif';x.fillText(한[1],540,y+34);const 받는이=$('이름').value.trim();if(받는이){x.font='34px "Malgun Gothic",sans-serif';x.fillText(받는이+'에게',540,210)}
+  x.font='26px "Malgun Gothic",sans-serif';x.fillText('2027 올해의 한마디'+(지금재료()?' · '+지금재료():''),540,1270);return c}
+// 값 치르기: 송금 링크가 있으면 먼저 송금 화면을 열고, 돌아와서 다시 누르면 드린다. 없으면(시범) 바로 드린다.
+function 값치름(){ if(설정.송금_링크&&!보냄){window.open(설정.송금_링크,'_blank');보냄=true;$('소장').textContent='보냈어요 · 카드로 받기';$('바탕').textContent='보냈어요 · 바탕화면으로 받기';return false} return true}
+$('소장').onclick=async()=>{ if(!값치름())return; let 배경=null; try{const 뒤=await SEMI2027.backdrop(4); 배경=뒤&&뒤.im}catch(e){}
+  let c; try{c=카드그리기(배경)}catch(e){c=카드그리기(null)}
+  const a=document.createElement('a');a.download='올해의한마디_2027.png';try{a.href=c.toDataURL('image/png')}catch(e){a.href=카드그리기(null).toDataURL('image/png')}a.click()};
+$('바탕').onclick=async()=>{ if(!값치름())return; try{await SEMI2027.downloadWallpaper(지금())}catch(e){alert('바탕화면을 만들지 못했어요. 다시 눌러 주세요.')}};
+{const 해시=decodeURIComponent(location.hash).match(/^#장([1-4])$/); if(해시){ if(해시[1]>='3'){고른='모두';뽑기('모두')} if(해시[1]==='4')보이기(); else 장(+해시[1]) }
+ if(decodeURIComponent(location.hash)==='#장3뽑음'){고른='모두';뽑기('모두');뽑기준비();장(3);$('손잡이').click()}}
+// 스스로 돌려 보는 시험: 주소 끝에 #시험
+if(decodeURIComponent(location.hash)==='#시험'){const 결과=[];const 확인=(이름,참)=>결과.push((참?'통과':'실패')+': '+이름);설정.과정시간=200;localStorage.removeItem(설정.저장이름);
+  const 셈=Object.values(칸).reduce((a,b)=>a+b.length,0);확인('문장 '+셈+'개 (성경 '+칸.성경.length+', 불경 '+칸.불경.length+', 시·철학 '+칸.시철학.length+')',셈===80);
+  $('가기').click();확인('입장 → 갈림길',$('장2').classList.contains('켬'));
+  document.querySelector('.표지판[data-k="불경"]').click();확인('갈림길 → 뽑기',$('장3').classList.contains('켬'));
+  확인('뽑기는 돈 없이 바로',!$('손잡이').disabled&&!document.getElementById('동전'));$('손잡이').click();
+  setTimeout(()=>{확인('종이 나옴',$('종이').classList.contains('나옴'));$('종이').click();확인('재료 고르기 뜸',$('재료고름').style.display==='block');document.querySelector('.재료들 button[data-m="칠보"]').click();
+   setTimeout(()=>{확인('한마디 화면',$('장4').classList.contains('켬'));const 첫=$('말').textContent;확인('말과 출처 있음',첫.length>0&&$('출처').textContent.indexOf('법구경')+$('출처').textContent.indexOf('숫타니파타')>-2);
+    $('다른길').click();document.querySelector('.표지판[data-k="불경"]').click();확인('같은 길은 같은 장',$('말').textContent===첫&&$('장4').classList.contains('켬'));
+    $('다른길').click();document.querySelector('.표지판[data-k="모두"]').click();$('손잡이').click();
+    setTimeout(()=>{$('종이').click();document.querySelector('.재료들 button[data-m="자개"]').click();$('건너뛰기').click();확인('모두 길 + 건너뛰기',$('장4').classList.contains('켬')&&$('말').textContent.length>0);
+     $('이름').value='시험이';확인('고른 재료가 기억됨',지금재료()==='자개');let 카드=false;try{const c=카드그리기(null);카드=c.width===1080&&c.height===1350&&c.toDataURL('image/png').length>5000}catch(e){}확인('소장 카드 1080×1350',카드);
+     let 넘침=0;for(const c in 칸)for(const 한 of 칸[c]){const k=document.createElement('canvas').getContext('2d');let 크기=68,줄들;do{k.font='500 '+크기+'px "Malgun Gothic",sans-serif';줄들=줄나눔(k,한[0],880);if(줄들.length*크기*1.5<=560)break;크기-=4}while(크기>30);if(줄들.length*크기*1.5>700)넘침++}확인('80개 모두 카드 안에 들어감',넘침===0);
+     확인('바탕화면 모듈 연결',!!(window.SEMI2027&&SEMI2027.wallpaper));확인('시범 안내 보임',$('시범').style.display==='block');확인('소장하기 단추에 값 표시',$('소장').textContent.indexOf('500원')>-1);$('더알기').click();확인('더 알기 안내',$('알림').style.display==='block');
+     const pre=document.createElement('pre');pre.id='시험결과';pre.textContent=결과.join('\n');document.body.appendChild(pre)},1300)},500)},1200)}
+</script></body></html>
