@@ -6,7 +6,7 @@ const old=window.SemiCraft;
 const art={},ready={};
 const material=m=>mats.includes(m)?m:'자개';
 function ensure(m){m=material(m);if(!ready[m])ready[m]=new Promise((resolve,reject)=>{
- const i=new Image();i.onload=()=>{art[m]=i;resolve(i)};i.onerror=()=>reject(new Error('소재 이미지를 불러오지 못했습니다'));i.src=m==='자개'?'그림/자개_꿈길.png?v=nacreJade2027':m==='자수'?'그림/자수_꿈길.png?v=embroidery2027':'그림/칠보_꿈길.png?v=enamel2027';
+ const i=new Image();i.onload=()=>{art[m]=i;resolve(i)};i.onerror=()=>reject(new Error('소재 이미지를 불러오지 못했습니다'));i.src=m==='자개'?'그림/자개_꿈길.png?v=nacreJade2027':m==='자수'?'그림/자수_꿈길.png?v=embroidery2027':'그림/칠보_최종유선.png?v=enamelFinal2027';
  });return ready[m]}
 for(const m of mats)ensure(m).catch(()=>{});
 function surface(x,im,w,h){
@@ -60,7 +60,53 @@ function glyphTexture(ctx,m,w,h,lay,y,bright,progress){
  const reveal=Math.max(0,Math.min(1,progress));if(reveal<1){ctx.save();ctx.beginPath();ctx.rect(0,y,w*reveal,lh);ctx.clip();ctx.drawImage(layer,0,y);ctx.restore()}else ctx.drawImage(layer,0,y);
  ctx.restore();return y+mainH+12*ratio;
 }
+
+/* Approved vitreous cloisonne: preserve the original artwork and the approved, readable ivory typography. */
+function enamelRender(c,q,name='',progress=1){
+ const x=c.getContext('2d'),w=c.width,h=c.height,r=w/1080,im=art['칠보'];
+ if(im){
+  const k=Math.max(w/im.naturalWidth,h/im.naturalHeight);
+  const dw=im.naturalWidth*k,dh=im.naturalHeight*k;
+  x.drawImage(im,(w-dw)/2,0,dw,dh);
+ }else{x.fillStyle='#073747';x.fillRect(0,0,w,h)}
+ if(!q)return c;
+ const vals=old.words(q),latin=old.latin(q),ko='"Malgun Gothic","Apple SD Gothic Neo",sans-serif';
+ const font=latin?fonts.latin:ko,weight=latin?'600 ':'700 ';
+ let size=72.36*r,lines=[],sub=[],src=[],lineH=0,subSize=0,srcSize=0,total=0;
+ const exact=vals[0].trim()==='마음이 모든 것에 앞선다. 마음이 주인이고, 모든 것은 마음에서 만들어진다.';
+ for(;size>=27*r;size-=2*r){
+  x.font=weight+size+'px '+font;
+  if('letterSpacing' in x)x.letterSpacing=(-.045*size)+'px';
+  lines=exact?['마음이 모든 것에 앞선다.','마음이 주인이고,','모든 것은 마음에서','만들어진다.']:SEMI2027.wrap(x,vals[0],w*.84);
+  const widest=Math.max(...lines.map(l=>x.measureText(l).width));
+  lineH=size*1.43;subSize=Math.max(22*r,size*.47);srcSize=34*r;
+  if('letterSpacing' in x)x.letterSpacing='0px';
+  x.font='400 '+subSize+'px '+ko;sub=vals[2]?SEMI2027.wrap(x,vals[2],w*.84):[];
+  x.font='400 '+srcSize+'px '+ko;src=SEMI2027.wrap(x,vals[1]||'',w*.82);
+  total=lines.length*lineH+(sub.length?20*r+sub.length*subSize*1.4:0)+64*r+src.length*srcSize*1.3;
+  if(widest<=w*.85 && total<=h*.28)break;
+ }
+ const start=h*.24, reveal=Math.max(0,Math.min(1,progress));
+ x.save();x.textAlign='center';x.textBaseline='top';x.font=weight+size+'px '+font;
+ if('letterSpacing' in x)x.letterSpacing=(-.045*size)+'px';
+ x.fillStyle='#fff1cd';x.shadowColor='#06232c80';x.shadowBlur=12*r;x.shadowOffsetY=3*r;
+ if(reveal<1){x.beginPath();x.rect(0,start,w*reveal,lineH*lines.length);x.clip()}
+ let y=start;for(const line of lines){x.fillText(line,w/2,y);y+=lineH}x.restore();
+ if(reveal<.7)return c;
+ x.save();x.textAlign='center';x.textBaseline='top';x.shadowColor='#07333c';x.shadowBlur=7*r;
+ x.fillStyle='#f4e6c3';y=start+lines.length*lineH;
+ if(sub.length){y+=20*r;x.font='400 '+subSize+'px '+ko;for(const line of sub){x.fillText(line,w/2,y);y+=subSize*1.4}}
+ y+=64*r;x.font='400 '+srcSize+'px '+ko;
+ if('letterSpacing' in x)x.letterSpacing=(.045*srcSize)+'px';
+ for(const line of src){x.fillText(line,w/2,y);y+=srcSize*1.3}
+ if(name){x.font='500 '+28*r+'px '+ko;x.fillText(name.slice(0,12)+'에게',w/2,h*.19)}
+ x.fillStyle='#fff3d2';x.font='400 '+29*r+'px '+ko;
+ if('letterSpacing' in x)x.letterSpacing=(3*r)+'px';
+ x.fillText('2027 올해의 한마디',w/2,h*.88);x.restore();return c;
+}
+
 function render(c,m,q,name='',progress=1){
+ if(material(m)==='칠보')return enamelRender(c,q,name,progress);
  m=material(m);const x=c.getContext('2d'),w=c.width,h=c.height;const im=art[m];
  if(!im){if(old?.draw)old.draw(c,m,1);else {x.fillStyle='#282344';x.fillRect(0,0,w,h)}}
  else surface(x,im,w,h);

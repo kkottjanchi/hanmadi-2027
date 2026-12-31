@@ -24,7 +24,7 @@ root.classList.add('semi-material-panel');
 const crops={
  '자개':{x:.26,y:.66,w:.435,h:.25}, // close-up of the actual pearl path from the new artwork
  '자수':{x:.04,y:.015,w:.40,h:.23}, // real embroidered coral blossoms and thread detail
- '칠보':{x:.04,y:.015,w:.40,h:.23} // vivid red vitreous flower, gold wire and peacock jade enamel
+ '칠보':{x:.035,y:.39,w:.38,h:.22} // approved coral glazed flowers, fine wire and jade enamel
 };
 function install(){
  for(const button of root.querySelectorAll('button[data-m]')){
@@ -42,7 +42,7 @@ function install(){
    let sw=box.w,sh=box.h;if(sw/sh>ratio)sw=sh*ratio;else sh=sw/ratio;
    g.drawImage(im,box.x+(box.w-sw)/2,box.y+(box.h-sh)/2,sw,sh,0,0,canvas.width,canvas.height);
   };
-  im.src=m==='자개'?'그림/자개_꿈길.png?v=nacreJade2027':m==='자수'?'그림/자수_꿈길.png?v=embroidery2027':'그림/칠보_꿈길.png?v=enamel2027';
+  im.src=m==='자개'?'그림/자개_꿈길.png?v=nacreJade2027':m==='자수'?'그림/자수_꿈길.png?v=embroidery2027':'그림/칠보_최종유선.png?v=enamelFinal2027';
  }
 }
 install();
