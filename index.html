@@ -60,7 +60,7 @@ body.그림있음 #가기{background:rgba(255,249,232,.2);border:1.5px solid rgb
 .재료들{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;width:100%}.재료들 button{min-width:0;padding:6px;border:1px solid #fff5;border-radius:12px;background:#fff1;color:#fff;display:flex;flex-direction:column;gap:9px;align-items:center;overflow:hidden;font-weight:700}
 .재료들 canvas{width:100%;height:auto;display:block;border-radius:6px;aspect-ratio:3/4;object-fit:cover}
 #공예캔버스{width:min(66vw,315px);max-height:58dvh;height:auto;aspect-ratio:3/4;border-radius:4px;box-shadow:0 18px 40px #0004}
-#장4{position:relative}#장4[data-craft]{width:min(100%,46.153846dvh);margin-inline:auto}#장4 .밑{position:relative;z-index:2}#완성작품{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block;pointer-events:none;z-index:1}#장4.그림글 #말,#장4.그림글 #원문,#장4.그림글 #출처{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#장4{position:relative}#장4[data-craft]{width:100%;height:100vh;height:100dvh;min-height:100vh;min-height:100dvh;margin-inline:auto;overflow:hidden}#장4 .밑{position:relative;z-index:2}#완성작품{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block;pointer-events:none;z-index:1}#장4.그림글 #말,#장4.그림글 #원문,#장4.그림글 #출처{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 /* 고른 재료의 판(그림/자개_원본.jpg 등)을 받은 한마디 화면 바탕으로 */
 #장4[data-pan]{background-image:var(--pan)!important;background-size:cover!important;background-position:center!important;color:#fff9ed!important;text-shadow:0 2px 12px #0b0d22!important}
 /* Empty paper never appears, and complete artwork is preserved at the phone aspect. */
@@ -90,7 +90,7 @@ body.그림있음 #가기{background:rgba(255,249,232,.2);border:1.5px solid rgb
   <div id="만드는중" style="display:none;flex-direction:column;align-items:center;gap:14px;width:100%"><canvas id="공예캔버스" width="540" height="720" aria-label="선택한 재료로 한마디가 만들어지는 모습"></canvas><div id="만드는말"></div><div class="막대"><i id="진행"></i></div><button id="건너뛰기" class="작게">건너뛰기</button></div>
 </div>
 
-</main><script src="semi-wallpaper.js?v=sun2027"></script><script src="semi-craft-v2.js"></script><script src="semi-artwork-v3.js?v=nacreJade2027"></script><script>
+</main><script src="semi-wallpaper.js?v=sun2027"></script><script src="semi-craft-v2.js"></script><script src="semi-artwork-v3.js?v=responsive2027"></script><script>
 // ── 고쳐 쓰는 값 ──
 const 설정={ 소장값:500, 송금_링크:'', 과정시간:8000, 저장이름:'올해의한마디2027_v2' };
 // 뽑기는 무료, 소장하기가 500원. 송금_링크가 비어 있으면 소장하기는 바로 저장된다(시범). 링크를 넣으면 송금 화면이 먼저 열리고, 돌아와서 한 번 더 누르면 저장된다.
@@ -129,14 +129,16 @@ $('건너뛰기').onclick=()=>{clearInterval(돎);보이기()};
 function 지금(){const [창,번]=기록.읽기()[고른];return 칸[창][번]}
 function 지금재료(){return 기록.읽기()[고른][2]||''}
 let 보냄=false;
-let 작품캔버스=null,작품토큰=0;
+let 작품캔버스=null,작품토큰=0,작품리사이즈=0;
+function 화면작품(판,재,한,토큰){if(토큰!==작품토큰||!판.classList.contains('켬'))return;const w=판.clientWidth,h=판.clientHeight;if(!w||!h)return;const c=SemiArtwork.fitted(재,한,w,h);c.id='완성작품';c.setAttribute('aria-hidden','true');판.querySelector('#완성작품')?.remove();판.prepend(c);판.classList.add('그림글');작품캔버스=c.height===2340?c:null;}
+window.addEventListener('resize',()=>{cancelAnimationFrame(작품리사이즈);작품리사이즈=requestAnimationFrame(()=>{const 판=$('장4'),재=지금재료();if(판.classList.contains('켬')&&판.dataset.craft&&판.querySelector('#완성작품'))화면작품(판,재,지금(),작품토큰)})});
 function 보이기(){
  보냄=false;$('소장').innerHTML='소장하기 <span class="가격"><s>500원</s> <strong>0원</strong></span>';
  $('과정').classList.remove('켬');const 한=지금(),표시=SemiCraft.words(한),재=지금재료(),판=$('장4'),토큰=++작품토큰;
  작품캔버스=null;판.querySelector('#완성작품')?.remove();판.classList.remove('그림글');delete 판.dataset.pan;delete 판.dataset.craft;판.style.removeProperty('--craft-bg');
  $('말').textContent=표시[0];$('말').classList.toggle('라틴',SemiCraft.latin(한));$('원문').textContent=표시[2];$('출처').textContent=표시[1];
  if(재){판.dataset.craft=재;판.style.setProperty('--craft-bg','url("'+(재==='자개'?'그림/자개_꿈길.png?v=nacreJade2027':'그림/'+재+'_원본.jpg?v=original2027')+'")');판.style.setProperty('--craft-ink',재==='자개'?'#244949':'#fff9eb');판.style.setProperty('--craft-shadow',재==='자개'?'0 1px 6px #ffffff99':'0 2px 10px #1b173a');
- SemiArtwork.ensure(재).then(()=>{if(토큰!==작품토큰)return;작품캔버스=SemiArtwork.collectible(재,한,'',true);작품캔버스.id='완성작품';작품캔버스.setAttribute('aria-hidden','true');판.prepend(작품캔버스);판.classList.add('그림글')}).catch(()=>{});}
+ SemiArtwork.ensure(재).then(()=>{화면작품(판,재,한,토큰)}).catch(()=>{});}
  장(4);
 }
 $('뒤로').onclick=$('다른길').onclick=()=>{장(2)};

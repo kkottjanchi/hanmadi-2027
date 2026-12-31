@@ -76,6 +76,7 @@ function render(c,m,q,name='',progress=1){
  x.shadowBlur=2*r;x.font='500 '+25*r+'px '+fonts.ko;x.fillText('2027 올해의 한마디',w/2,h*.88);return c;
 }
 function collectible(m,q,name='',wall=false){const c=document.createElement('canvas');c.width=1080;c.height=wall?2340:1350;return render(c,m,q,name)}
+function fitted(m,q,displayW,displayH){const c=document.createElement('canvas');c.width=1080;c.height=Math.max(1,Math.round(c.width*displayH/displayW));return render(c,m,q)}
 function screen(el,m,q){return ensure(m).then(()=>{const c=document.createElement('canvas');c.width=720;c.height=1560;render(c,m,q);el.style.setProperty('--craft-bg','url("'+c.toDataURL('image/jpeg',.94)+'")');el.style.setProperty('--craft-ink','#fff9eb');el.dataset.craft=material(m);return c})}
 function preview(m){const c=document.createElement('canvas');c.width=320;c.height=560;ensure(m).then(()=>render(c,m,null)).catch(()=>{});return c}
 function anim(c,m,q,p){if(!art[material(m)])return;render(c,m,q,'',Math.max(0,Math.min(1,(p-.08)/.8)))}
@@ -101,5 +102,5 @@ function save(m,q,name='',wall=false){
  if(art[m]){deliver(collectible(m,q,name,wall),m,wall);return Promise.resolve()}
  return ensure(m).then(()=>deliver(collectible(m,q,name,wall),m,wall));
 }
-window.SemiArtwork={ensure,render,screen,preview,animation:anim,collectible,save,deliver,material};
+window.SemiArtwork={ensure,render,screen,fitted,preview,animation:anim,collectible,save,deliver,material};
 })();
