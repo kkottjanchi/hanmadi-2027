@@ -115,13 +115,10 @@ $('가기').onclick=()=>장(2);
 function 뽑기준비(){$('손잡이').disabled=false;$('손잡이').classList.remove('돎');$('기계').classList.remove('돎');$('손잡이안내').textContent='손잡이를 눌러 돌려 주세요';$('종이').classList.remove('나옴')}
 function 뽑기(k){const r=기록.읽기(), 전=r[k], 후보=[]; if(k==='모두'){for(const c in 칸)칸[c].forEach((_,i)=>후보.push([c,i]))} else 칸[k].forEach((_,i)=>후보.push([k,i]));
   let 새; do{새=후보[Math.floor(Math.random()*후보.length)]}while(전&&후보.length>1&&새[0]===전[0]&&새[1]===전[1]); r[k]=새; 기록.쓰기(r); return 새} // 누를 때마다 새로 뽑는다(바로 앞에 나온 것만 피한다)
-$('손잡이').onclick=()=>{$('손잡이').disabled=true;$('손잡이').classList.add('돎');$('기계').classList.add('돎');뽑기(고른);setTimeout(()=>{$('종이').classList.add('나옴');$('손잡이안내').textContent='';setTimeout(()=>{if($('장3').classList.contains('켬')&&!$('과정').classList.contains('켬'))$('종이').onclick()},1300)},1000)};
+$('손잡이').onclick=()=>{$('손잡이').disabled=true;$('손잡이').classList.add('돎');$('기계').classList.add('돎');뽑기(고른);$('손잡이안내').textContent='';setTimeout(()=>{if($('장3').classList.contains('켬')&&!$('과정').classList.contains('켬'))$('종이').onclick()},900)}; // 빈 종이 장면 없이 바로 재료 고르기
 $('종이').onclick=()=>{$('재료고름').style.display='block';$('만드는중').style.display='none';$('과정').classList.add('켬')};
 document.querySelectorAll('.재료들 button').forEach(b=>{const 작은=SemiArtwork.preview(b.dataset.m);작은.style.aspectRatio='4/7';b.prepend(작은);b.onclick=()=>만들기(b.dataset.m)});
-function 만들기(재료){const r=기록.읽기(); r[고른][2]=재료; 기록.쓰기(r);
-  $('재료고름').style.display='none';$('만드는중').style.display='flex';$('만드는말').textContent=재료+(재료==='자수'?'로 놓는 중':'로 만드는 중');$('진행').style.width='0';
-  const 캔=$('공예캔버스'),한=지금();const 그리기=비=>{SemiCraft.animation(캔,재료,한,비);SemiArtwork.animation(캔,재료,한,비)};그리기(0);
-  const 시작=Date.now();clearInterval(돎);돎=setInterval(()=>{const 비=Math.min(1,(Date.now()-시작)/설정.과정시간);$('진행').style.width=비*100+'%';그리기(비);if(비>=1){clearInterval(돎);보이기()}},95)}
+function 만들기(재료){const r=기록.읽기(); r[고른][2]=재료; 기록.쓰기(r); 보이기()} // 재료를 고르면 기다림 없이 바로 한마디
 $('건너뛰기').onclick=()=>{clearInterval(돎);보이기()};
 function 지금(){const [창,번]=기록.읽기()[고른];return 칸[창][번]}
 function 지금재료(){return 기록.읽기()[고른][2]||''}
@@ -148,7 +145,7 @@ if(decodeURIComponent(location.hash)==='#시험'){const 결과=[];const 확인=(
   $('가기').click();확인('입장 → 갈림길',$('장2').classList.contains('켬'));
   document.querySelector('.표지판[data-k="불경"]').click();확인('갈림길 → 뽑기',$('장3').classList.contains('켬'));
   확인('뽑기는 돈 없이 바로',!$('손잡이').disabled&&!document.getElementById('동전'));$('손잡이').click();
-  setTimeout(()=>{확인('종이 나옴',$('종이').classList.contains('나옴'));$('종이').click();확인('재료 고르기 뜸',$('재료고름').style.display==='block');document.querySelector('.재료들 button[data-m="칠보"]').click();
+  setTimeout(()=>{확인('빈 종이 없이 바로 재료 고르기',!$('종이').classList.contains('나옴')&&$('과정').classList.contains('켬'));확인('재료 고르기 뜸',$('재료고름').style.display==='block');document.querySelector('.재료들 button[data-m="칠보"]').click();확인('재료 고르면 바로 한마디',$('장4').classList.contains('켬')&&!$('과정').classList.contains('켬'));
    setTimeout(()=>{확인('한마디 화면',$('장4').classList.contains('켬'));const 첫=$('말').textContent;확인('말과 출처 있음',첫.length>0&&$('출처').textContent.indexOf('법구경')+$('출처').textContent.indexOf('숫타니파타')>-2);
     $('다른길').click();document.querySelector('.표지판[data-k="불경"]').click();확인('같은 길을 다시 누르면 새로 뽑기',$('장3').classList.contains('켬')&&!$('손잡이').disabled);$('뒤로').click();
     $('다른길').click();document.querySelector('.표지판[data-k="모두"]').click();$('손잡이').click();
