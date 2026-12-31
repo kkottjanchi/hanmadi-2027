@@ -77,9 +77,7 @@ body.그림있음 #가기{background:rgba(255,249,232,.2);border:1.5px solid rgb
   <div class="밑"><button id="뒤로" class="작게">다른 길로</button></div></section>
 
 <section id="장4"><div id="말"></div><div id="원문"></div><div id="출처"></div>
-  <div class="밑"><input id="이름" maxlength="12" placeholder="누구에게 줄까요? (안 써도 됩니다)" style="font:inherit;width:78%;padding:11px 14px;margin-bottom:12px;border:1.5px solid currentColor;border-radius:999px;background:rgba(255,255,255,.85);color:#111;text-align:center"><br><button class="주" id="소장">소장하기 <span class="가격"><s>500원</s> <strong>0원</strong></span></button>
-    <div class="줄"><button id="바탕" class="작게">휴대폰 바탕화면으로 소장 <span class="가격"><s>500원</s> <strong>0원</strong></span></button></div>
-    <div class="줄"><button id="다른길" class="작게">다른 길에서 뽑기</button></div></div></section>
+  <div class="밑"><div class="줄"><button id="소장" class="작게">소장하기 <span class="가격"><s>500원</s> <strong>0원</strong></span></button><button id="다른길" class="작게">다른 길에서 뽑기</button></div></div></section>
 
 <div class="과정" id="과정">
   <div id="재료고름"><h2>어떤 재료로 간직할까요?</h2><div class="재료들"><button data-m="자개"><span>자개</span></button><button data-m="자수"><span>자수</span></button><button data-m="칠보"><span>칠보</span></button></div></div>
@@ -112,10 +110,11 @@ async function 기계맞추기(){const 기=$('기계'); if(!기.classList.contai
 addEventListener('resize',기계맞추기); // 낮·밤 배경은 챗지피티 모듈(semi-wallpaper.js)이 끼운다
 {const 기그=$('기계그림'); if(기그){const 됨=()=>{$('기계').classList.add('그림');기계맞추기()}; if(기그.complete&&기그.naturalWidth)됨(); else 기그.addEventListener('load',됨)}}
 $('가기').onclick=()=>장(2);
-길.forEach(([k,이름])=>{const b=document.createElement('button');b.className='표지판';b.dataset.k=k;b.innerHTML=이름+(기록.읽기()[k]?'<small>뽑은 한마디 보기</small>':'');
-  b.onclick=()=>{고른=k; if(기록.읽기()[k]){if(지금재료()){보이기()}else{장(4);$('종이').onclick()}return} 뽑기준비(); 장(3)}; $('표지판들').appendChild(b)});
+길.forEach(([k,이름])=>{const b=document.createElement('button');b.className='표지판';b.dataset.k=k;b.innerHTML=이름;
+  b.onclick=()=>{고른=k; 뽑기준비(); 장(3)}; $('표지판들').appendChild(b)});
 function 뽑기준비(){$('손잡이').disabled=false;$('손잡이').classList.remove('돎');$('기계').classList.remove('돎');$('손잡이안내').textContent='손잡이를 눌러 돌려 주세요';$('종이').classList.remove('나옴')}
-function 뽑기(k){const r=기록.읽기(); if(!r[k]){let 창=k; if(k==='모두'){const 전체=[];for(const c in 칸)칸[c].forEach((_,i)=>전체.push([c,i]));r[k]=전체[Math.floor(Math.random()*전체.length)]} else r[k]=[창,Math.floor(Math.random()*칸[창].length)]; 기록.쓰기(r)} return r[k]}
+function 뽑기(k){const r=기록.읽기(), 전=r[k], 후보=[]; if(k==='모두'){for(const c in 칸)칸[c].forEach((_,i)=>후보.push([c,i]))} else 칸[k].forEach((_,i)=>후보.push([k,i]));
+  let 새; do{새=후보[Math.floor(Math.random()*후보.length)]}while(전&&후보.length>1&&새[0]===전[0]&&새[1]===전[1]); r[k]=새; 기록.쓰기(r); return 새} // 누를 때마다 새로 뽑는다(바로 앞에 나온 것만 피한다)
 $('손잡이').onclick=()=>{$('손잡이').disabled=true;$('손잡이').classList.add('돎');$('기계').classList.add('돎');뽑기(고른);setTimeout(()=>{$('종이').classList.add('나옴');$('손잡이안내').textContent='';setTimeout(()=>{if($('장3').classList.contains('켬')&&!$('과정').classList.contains('켬'))$('종이').onclick()},1300)},1000)};
 $('종이').onclick=()=>{$('재료고름').style.display='block';$('만드는중').style.display='none';$('과정').classList.add('켬')};
 document.querySelectorAll('.재료들 button').forEach(b=>{const 작은=SemiArtwork.preview(b.dataset.m);작은.style.aspectRatio='4/7';b.prepend(작은);b.onclick=()=>만들기(b.dataset.m)});
@@ -127,8 +126,8 @@ $('건너뛰기').onclick=()=>{clearInterval(돎);보이기()};
 function 지금(){const [창,번]=기록.읽기()[고른];return 칸[창][번]}
 function 지금재료(){return 기록.읽기()[고른][2]||''}
 let 보냄=false;
-function 보이기(){보냄=false;$('소장').innerHTML='소장하기 <span class="가격"><s>500원</s> <strong>0원</strong></span>';$('바탕').innerHTML='휴대폰 바탕화면으로 소장 <span class="가격"><s>500원</s> <strong>0원</strong></span>';$('과정').classList.remove('켬');const 한=지금(),표시=SemiCraft.words(한);$('말').textContent=표시[0];$('말').classList.toggle('라틴',SemiCraft.latin(한));$('원문').textContent=표시[2];$('출처').textContent=표시[1];SemiCraft.showResult($('장4'),지금재료());$('장4').classList.remove('그림글');{const 길표=고른;SemiArtwork.screen($('장4'),지금재료(),한).then(()=>{if(고른===길표)$('장4').classList.add('그림글')}).catch(()=>{})}장(4)}
-$('뒤로').onclick=$('다른길').onclick=()=>{document.querySelectorAll('.표지판').forEach(b=>{if(기록.읽기()[b.dataset.k]&&!b.querySelector('small'))b.innerHTML+='<small>뽑은 한마디 보기</small>'});장(2)};
+function 보이기(){보냄=false;$('소장').innerHTML='소장하기 <span class="가격"><s>500원</s> <strong>0원</strong></span>';$('과정').classList.remove('켬');const 한=지금(),표시=SemiCraft.words(한);$('말').textContent=표시[0];$('말').classList.toggle('라틴',SemiCraft.latin(한));$('원문').textContent=표시[2];$('출처').textContent=표시[1];SemiCraft.showResult($('장4'),지금재료());$('장4').classList.remove('그림글');{const 길표=고른;SemiArtwork.screen($('장4'),지금재료(),한).then(()=>{if(고른===길표)$('장4').classList.add('그림글')}).catch(()=>{})}장(4)}
+$('뒤로').onclick=$('다른길').onclick=()=>{장(2)};
 // 소장하기: 1080x1350 그림으로 저장. 배경 그림(그림/4_한마디.jpg)이 있으면 그 위에, 없으면 흰 바탕
 function 줄나눔(x,글,폭){const 결과=[];for(const 문단 of 글.split('\n')){let 줄='';for(const 낱 of 문단.split(' ')){const 시=줄?줄+' '+낱:낱;if(x.measureText(시).width>폭&&줄){결과.push(줄);줄=낱}else 줄=시}결과.push(줄)}return 결과}
 function 카드그리기(배경){const 한=지금();const c=document.createElement('canvas');c.width=1080;c.height=1350;const x=c.getContext('2d');
@@ -136,12 +135,11 @@ function 카드그리기(배경){const 한=지금();const c=document.createEleme
   x.textAlign='center';let 크기=68,줄들;do{x.font='500 '+크기+'px "Malgun Gothic",sans-serif';줄들=줄나눔(x,한[0],880);if(줄들.length*크기*1.5<=560)break;크기-=4}while(크기>30);
   let y=330+크기;for(const 줄 of 줄들){x.fillText(줄,540,y);y+=크기*1.5}
   if(한[2]){x.font='italic 32px Georgia,"Malgun Gothic",serif';y+=16;for(const 줄 of 줄나눔(x,한[2],880)){x.fillText(줄,540,y);y+=46}}
-  x.font='28px "Malgun Gothic",sans-serif';x.fillText(한[1],540,y+34);const 받는이=$('이름').value.trim();if(받는이){x.font='34px "Malgun Gothic",sans-serif';x.fillText(받는이+'에게',540,210)}
+  x.font='28px "Malgun Gothic",sans-serif';x.fillText(한[1],540,y+34);const 받는이='';if(받는이){x.font='34px "Malgun Gothic",sans-serif';x.fillText(받는이+'에게',540,210)}
   x.font='26px "Malgun Gothic",sans-serif';x.fillText('2027 올해의 한마디'+(지금재료()?' · '+지금재료():''),540,1270);return c}
 // 값 치르기: 송금 링크가 있으면 먼저 송금 화면을 열고, 돌아와서 다시 누르면 드린다. 없으면(시범) 바로 드린다.
-function 값치름(){ if(설정.송금_링크&&!보냄){window.open(설정.송금_링크,'_blank');보냄=true;$('소장').textContent='보냈어요 · 카드로 받기';$('바탕').textContent='보냈어요 · 바탕화면으로 받기';return false} return true}
-$('소장').onclick=async()=>{if(!값치름())return;try{await SemiArtwork.save(지금재료(),지금(),$('이름').value.trim(),false)}catch(e){alert('카드를 만들지 못했어요. 다시 눌러 주세요.')}};
-$('바탕').onclick=async()=>{if(!값치름())return;try{await SemiArtwork.save(지금재료(),지금(),$('이름').value.trim(),true)}catch(e){alert('바탕화면을 만들지 못했어요. 다시 눌러 주세요.')}};
+function 값치름(){ if(설정.송금_링크&&!보냄){window.open(설정.송금_링크,'_blank');보냄=true;$('소장').textContent='보냈어요 · 카드로 받기';return false} return true}
+$('소장').onclick=async()=>{if(!값치름())return;try{await SemiArtwork.save(지금재료(),지금(),'',false)}catch(e){alert('카드를 만들지 못했어요. 다시 눌러 주세요.')}};
 {const 해시=decodeURIComponent(location.hash).match(/^#장([1-4])$/); if(해시){ if(해시[1]>='3'){고른='모두';뽑기('모두')} if(해시[1]==='4')보이기(); else 장(+해시[1]) }
  if(decodeURIComponent(location.hash)==='#장3뽑음'){고른='모두';뽑기('모두');뽑기준비();장(3);$('손잡이').click()}}
 // 스스로 돌려 보는 시험: 주소 끝에 #시험
@@ -152,11 +150,11 @@ if(decodeURIComponent(location.hash)==='#시험'){const 결과=[];const 확인=(
   확인('뽑기는 돈 없이 바로',!$('손잡이').disabled&&!document.getElementById('동전'));$('손잡이').click();
   setTimeout(()=>{확인('종이 나옴',$('종이').classList.contains('나옴'));$('종이').click();확인('재료 고르기 뜸',$('재료고름').style.display==='block');document.querySelector('.재료들 button[data-m="칠보"]').click();
    setTimeout(()=>{확인('한마디 화면',$('장4').classList.contains('켬'));const 첫=$('말').textContent;확인('말과 출처 있음',첫.length>0&&$('출처').textContent.indexOf('법구경')+$('출처').textContent.indexOf('숫타니파타')>-2);
-    $('다른길').click();document.querySelector('.표지판[data-k="불경"]').click();확인('같은 길은 같은 장',$('말').textContent===첫&&$('장4').classList.contains('켬'));
+    $('다른길').click();document.querySelector('.표지판[data-k="불경"]').click();확인('같은 길을 다시 누르면 새로 뽑기',$('장3').classList.contains('켬')&&!$('손잡이').disabled);$('뒤로').click();
     $('다른길').click();document.querySelector('.표지판[data-k="모두"]').click();$('손잡이').click();
     setTimeout(()=>{$('종이').click();document.querySelector('.재료들 button[data-m="자개"]').click();$('건너뛰기').click();확인('모두 길 + 건너뛰기',$('장4').classList.contains('켬')&&$('말').textContent.length>0);
-     $('이름').value='시험이';확인('고른 재료가 기억됨',지금재료()==='자개');let 카드=false;try{const c=카드그리기(null);카드=c.width===1080&&c.height===1350&&c.toDataURL('image/png').length>5000}catch(e){}확인('소장 카드 1080×1350',카드);
+     확인('고른 재료가 기억됨',지금재료()==='자개');let 카드=false;try{const c=카드그리기(null);카드=c.width===1080&&c.height===1350&&c.toDataURL('image/png').length>5000}catch(e){}확인('소장 카드 1080×1350',카드);
      let 넘침=0;for(const c in 칸)for(const 한 of 칸[c]){const k=document.createElement('canvas').getContext('2d');let 크기=68,줄들;do{k.font='500 '+크기+'px "Malgun Gothic",sans-serif';줄들=줄나눔(k,한[0],880);if(줄들.length*크기*1.5<=560)break;크기-=4}while(크기>30);if(줄들.length*크기*1.5>700)넘침++}확인('80개 모두 카드 안에 들어감',넘침===0);
-     확인('바탕화면 모듈 연결',!!(window.SEMI2027&&SEMI2027.wallpaper));확인('할인 가격 500원 → 0원',$('소장').querySelector('s').textContent==='500원'&&$('소장').querySelector('strong').textContent==='0원');확인('재료별 디자인 연결',$('장4').dataset.craft===지금재료());확인('공예 소장 카드',SemiCraft.collectible('자수',지금()).height===1350);확인('공예 바탕화면',SemiCraft.collectible('칠보',지금(),'',true).height===2340);
+     확인('바탕화면 모듈 연결',!!(window.SEMI2027&&SEMI2027.wallpaper));확인('할인 가격 500원 → 0원',$('소장').querySelector('s').textContent==='500원'&&$('소장').querySelector('strong').textContent==='0원');확인('재료별 디자인 연결',$('장4').dataset.craft===지금재료());확인('공예 소장 카드',SemiCraft.collectible('자수',지금()).height===1350);확인('이름 칸·바탕화면 단추 없음',!$('이름')&&!$('바탕'));
      const pre=document.createElement('pre');pre.id='시험결과';pre.textContent=결과.join('\n');document.body.appendChild(pre)},1300)},500)},1200)}
 </script></body></html>
