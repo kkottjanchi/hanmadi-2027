@@ -8,7 +8,7 @@ const palettes={
 const mats=Object.keys(palettes),mat=m=>mats.includes(m)?m:'자개';
 // 실제 공예 그림(그림/4_한마디_<재료>.jpg)이 있으면 임시 캔버스 그림보다 먼저 쓴다. 없으면 아래 캔버스 그림 그대로.
 const real={},realInk='#fff9ea';
-for(const m of mats){const im=new Image();im.onload=()=>{real[m]=im;const el=document.querySelector('[data-craft="'+m+'"]');if(el)showResult(el,m);document.querySelectorAll('.재료들 button[data-m="'+m+'"] canvas').forEach(c=>draw(c,m))};im.src='그림/4_한마디_'+m+'.jpg'}
+for(const m of mats){const im=new Image();im.onload=()=>{real[m]=im;const el=document.querySelector('[data-craft="'+m+'"]');if(el)showResult(el,m);document.querySelectorAll('.재료들 button[data-m="'+m+'"] canvas').forEach(c=>{c.width=270;c.height=480;c.style.aspectRatio='9/16';draw(c,m)})};im.src='그림/4_한마디_'+m+'.jpg'}
 function cover(x,im,W,H){const k=Math.max(W/im.naturalWidth,H/im.naturalHeight),w=im.naturalWidth*k,h=im.naturalHeight*k;x.drawImage(im,(W-w)/2,(H-h)/2,w,h)}
 const random=()=>{let s=8313;return()=>((s=(s*1664525+1013904223)>>>0)/4294967296)};
 const latin=q=>/호라티우스|베르길리우스|세네카/.test(q[1]||'')&&!!q[2];
@@ -83,12 +83,24 @@ function render(c,m,q,name='',progress=1){
  x.font='400 '+26*ratio+'px "Malgun Gothic",sans-serif';x.fillText('2027 올해의 한마디',W/2,H*.94);return c;
 }
 function background(m){const c=document.createElement('canvas');c.width=720;c.height=1560;draw(c,m);return c.toDataURL('image/jpeg',.91)}
-function preview(m){const c=document.createElement('canvas');c.width=270;c.height=360;draw(c,m);return c}
+function preview(m){const c=document.createElement('canvas');c.width=270;c.height=real[mat(m)]?480:360;if(real[mat(m)])c.style.aspectRatio='9/16';draw(c,m);return c}
 function showResult(el,m){m=mat(m);el.dataset.craft=m;el.style.setProperty('--craft-bg','url("'+(real[m]?real[m].src:background(m))+'")');el.style.setProperty('--craft-ink',real[m]?realInk:palettes[m].ink);el.style.setProperty('--craft-shadow',real[m]?'0 2px 12px #0b0d22':'none')}
 function animation(canvas,m,q,p){render(canvas,m,p>.48?q:null,'',Math.min(1,p))}
 function collectible(m,q,name='',wall=false){const c=document.createElement('canvas');c.width=1080;c.height=wall?2340:1350;return render(c,m,q,name)}
 async function save(m,q,name='',wall=false){if(document.fonts?.ready)await document.fonts.ready;const c=collectible(m,q,name,wall);const blob=await new Promise(r=>c.toBlob(r,'image/png'));if(!blob)throw Error('저장 실패');
- const filename='2027_올해의한마디_'+mat(m)+(wall?'_배경화면':'_소장카드')+'.png';const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)
+ const filename='2027_올해의한마디_'+mat(m)+(wall?'_배경화면':'_소장카드')+'.png';
+ const file=new File([blob],filename,{type:'image/png'});
+ if(navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file]});return}catch(e){if(e.name==='AbortError')return}}
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement('a');a.href=url;a.download=filename;document.body.append(a);a.click();a.remove();
+ // 카카오톡·인스타그램 같은 앱 속 화면은 내려받기가 막혀 있다. 그림을 띄워 길게 눌러 저장하게 한다.
+ let box=document.getElementById('저장창');if(box)box.remove();
+ box=document.createElement('div');box.id='저장창';box.style.cssText='position:fixed;inset:0;z-index:20;background:rgba(8,8,30,.96);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:18px;text-align:center';
+ const im=new Image();im.src=url;im.alt='2027 올해의 한마디';im.style.cssText='max-width:78%;max-height:64dvh;border-radius:6px;box-shadow:0 12px 36px #0008;-webkit-touch-callout:default;user-select:auto';
+ const msg=document.createElement('p');msg.style.cssText='margin:0;font-size:15px;line-height:1.6';msg.textContent='저장이 안 되면 그림을 길게 눌러 "이미지 저장"을 고르세요.';
+ const again=document.createElement('a');again.href=url;again.download=filename;again.textContent='다시 내려받기';again.style.cssText='color:#fff;font-size:14px;text-decoration:underline';
+ const close=document.createElement('button');close.textContent='닫기';close.style.cssText='font:inherit;padding:10px 28px;border-radius:999px;border:1.5px solid #fff;background:transparent;color:#fff';close.onclick=()=>{box.remove();URL.revokeObjectURL(url)};
+ box.append(im,msg,again,close);document.body.append(box)
 }
 window.SemiCraft={draw,words,latin,preview,showResult,animation,collectible,save,mat};
 })();
