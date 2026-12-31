@@ -19,7 +19,7 @@
     #장4.semi-painted #원문,#장4.semi-painted #출처 {max-width:100%;overflow-wrap:anywhere}
   `;
   document.head.append(style);
-  function clockMode(now=new Date()){const h=now.getHours();return h>=7&&h<18?'day':'night'}
+  function clockMode(now=new Date()){if(decodeURIComponent(location.hash).includes('낮'))return 'day';const h=now.getHours();return h>=7&&h<18?'day':'night'}
   function load(src){
     if(!pending.has(src))pending.set(src,new Promise(resolve=>{
       const im=new Image();im.onload=()=>resolve(im);im.onerror=()=>resolve(null);im.src=src;
@@ -28,9 +28,9 @@
   }
   async function backdrop(n,mode=clockMode()){
     const base='그림/'+names[n-1], suffix=mode==='day'?'_낮':'_밤';
-    for(const src of [base+suffix+'.jpg',base+'.jpg',base+(mode==='day'?'_밤':'_낮')+'.jpg']){
+    for(const src of [...(mode==='day'?[base+'_햇살.png']:[]),base+suffix+'.jpg',base+'.jpg',base+(mode==='day'?'_밤':'_낮')+'.jpg']){
       const im=await load(src);
-      if(im)return {im,src,isDay:src.endsWith('_낮.jpg')};
+      if(im)return {im,src,isDay:src.endsWith('_낮.jpg')||src.endsWith('_햇살.png')};
     }
     return null;
   }

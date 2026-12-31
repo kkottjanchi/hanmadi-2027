@@ -22,9 +22,9 @@ document.head.appendChild(rule);
 root.classList.add('semi-material-panel');
 // Actual materials from existing artwork. Use close crops, not three little purple full-frame posters.
 const crops={
- '자개':{x:.03,y:.70,w:.73,h:.29},
- '자수':{x:0,y:0,w:.56,h:.29},
- '칠보':{x:.12,y:.13,w:.76,h:.39}
+ '자개':{x:.68,y:.005,w:.31,h:.175}, // luminous cut-shell moon
+ '자수':{x:.006,y:.005,w:.45,h:.23}, // pink embroidered blossoms and thread detail
+ '칠보':{x:.006,y:.025,w:.43,h:.27} // gold metal outlines, pink enamel and green field
 };
 function install(){
  for(const button of root.querySelectorAll('button[data-m]')){
