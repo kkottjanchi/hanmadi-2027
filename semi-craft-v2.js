@@ -8,7 +8,7 @@ const palettes={
 const mats=Object.keys(palettes),mat=m=>mats.includes(m)?m:'자개';
 // 실제 공예 그림(그림/4_한마디_<재료>.jpg)이 있으면 임시 캔버스 그림보다 먼저 쓴다. 없으면 아래 캔버스 그림 그대로.
 const real={},realInk='#fff9ea';
-for(const m of mats){const im=new Image();im.onload=()=>{real[m]=im;const el=document.querySelector('[data-craft="'+m+'"]');if(el)showResult(el,m);document.querySelectorAll('.재료들 button[data-m="'+m+'"] canvas').forEach(c=>{c.width=270;c.height=480;c.style.aspectRatio='9/16';draw(c,m)})};im.src='그림/4_한마디_'+m+'.jpg'}
+for(const m of mats){const im=new Image();im.onload=()=>{real[m]=im;const el=document.querySelector('[data-craft="'+m+'"]');if(el)showResult(el,m)};im.src='그림/4_한마디_'+m+'.jpg'}
 function cover(x,im,W,H){const k=Math.max(W/im.naturalWidth,H/im.naturalHeight),w=im.naturalWidth*k,h=im.naturalHeight*k;x.drawImage(im,(W-w)/2,(H-h)/2,w,h)}
 const random=()=>{let s=8313;return()=>((s=(s*1664525+1013904223)>>>0)/4294967296)};
 const latin=q=>/호라티우스|베르길리우스|세네카/.test(q[1]||'')&&!!q[2];

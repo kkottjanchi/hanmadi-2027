@@ -102,5 +102,5 @@ function save(m,q,name='',wall=false){
  if(art[m]){deliver(collectible(m,q,name,wall),m,wall);return Promise.resolve()}
  return ensure(m).then(()=>deliver(collectible(m,q,name,wall),m,wall));
 }
-window.SemiArtwork={ensure,render,screen,preview,animation:anim,collectible,save,material};
+window.SemiArtwork={ensure,render,screen,preview,animation:anim,collectible,save,deliver,material};
 })();

@@ -126,20 +126,20 @@ $('건너뛰기').onclick=()=>{clearInterval(돎);보이기()};
 function 지금(){const [창,번]=기록.읽기()[고른];return 칸[창][번]}
 function 지금재료(){return 기록.읽기()[고른][2]||''}
 let 보냄=false;
-function 보이기(){보냄=false;$('소장').innerHTML='소장하기 <span class="가격"><s>500원</s> <strong>0원</strong></span>';$('과정').classList.remove('켬');const 한=지금(),표시=SemiCraft.words(한);$('말').textContent=표시[0];$('말').classList.toggle('라틴',SemiCraft.latin(한));$('원문').textContent=표시[2];$('출처').textContent=표시[1];SemiCraft.showResult($('장4'),지금재료());$('장4').classList.remove('그림글');{const 길표=고른;SemiArtwork.screen($('장4'),지금재료(),한).then(()=>{if(고른===길표)$('장4').classList.add('그림글')}).catch(()=>{})}장(4)}
+function 보이기(){보냄=false;$('소장').innerHTML='소장하기 <span class="가격"><s>500원</s> <strong>0원</strong></span>';$('과정').classList.remove('켬');const 한=지금(),표시=SemiCraft.words(한);$('말').textContent=표시[0];$('말').classList.toggle('라틴',SemiCraft.latin(한));$('원문').textContent=표시[2];$('출처').textContent=표시[1];장(4)} // 결과 화면은 원래 낮·밤 그림과 글자 그대로
 $('뒤로').onclick=$('다른길').onclick=()=>{장(2)};
 // 소장하기: 1080x1350 그림으로 저장. 배경 그림(그림/4_한마디.jpg)이 있으면 그 위에, 없으면 흰 바탕
 function 줄나눔(x,글,폭){const 결과=[];for(const 문단 of 글.split('\n')){let 줄='';for(const 낱 of 문단.split(' ')){const 시=줄?줄+' '+낱:낱;if(x.measureText(시).width>폭&&줄){결과.push(줄);줄=낱}else 줄=시}결과.push(줄)}return 결과}
-function 카드그리기(배경){const 한=지금();const c=document.createElement('canvas');c.width=1080;c.height=1350;const x=c.getContext('2d');
-  if(배경){const 비=Math.max(1080/배경.width,1350/배경.height);const w=배경.width*비,h=배경.height*비;x.drawImage(배경,(1080-w)/2,(1350-h)/2,w,h);x.fillStyle='#fff';x.shadowColor='rgba(0,0,30,.6)';x.shadowBlur=18}else{x.fillStyle='#fff';x.fillRect(0,0,1080,1350);x.fillStyle='#111'}
+function 카드그리기(배경,낮){const 한=SemiCraft.words(지금());const c=document.createElement('canvas');c.width=1080;c.height=1350;const x=c.getContext('2d');
+  if(배경){const 비=Math.max(1080/배경.width,1350/배경.height);const w=배경.width*비,h=배경.height*비;x.drawImage(배경,(1080-w)/2,(1350-h)/2,w,h);x.fillStyle=낮?'#24203f':'#fff9ed';x.shadowColor=낮?'rgba(255,255,255,.55)':'rgba(0,0,30,.6)';x.shadowBlur=낮?9:18}else{x.fillStyle='#fff';x.fillRect(0,0,1080,1350);x.fillStyle='#111'}
   x.textAlign='center';let 크기=68,줄들;do{x.font='500 '+크기+'px "Malgun Gothic",sans-serif';줄들=줄나눔(x,한[0],880);if(줄들.length*크기*1.5<=560)break;크기-=4}while(크기>30);
   let y=330+크기;for(const 줄 of 줄들){x.fillText(줄,540,y);y+=크기*1.5}
   if(한[2]){x.font='italic 32px Georgia,"Malgun Gothic",serif';y+=16;for(const 줄 of 줄나눔(x,한[2],880)){x.fillText(줄,540,y);y+=46}}
   x.font='28px "Malgun Gothic",sans-serif';x.fillText(한[1],540,y+34);const 받는이='';if(받는이){x.font='34px "Malgun Gothic",sans-serif';x.fillText(받는이+'에게',540,210)}
-  x.font='26px "Malgun Gothic",sans-serif';x.fillText('2027 올해의 한마디'+(지금재료()?' · '+지금재료():''),540,1270);return c}
+  x.font='26px "Malgun Gothic",sans-serif';x.fillText('2027 올해의 한마디',540,1270);return c}
 // 값 치르기: 송금 링크가 있으면 먼저 송금 화면을 열고, 돌아와서 다시 누르면 드린다. 없으면(시범) 바로 드린다.
 function 값치름(){ if(설정.송금_링크&&!보냄){window.open(설정.송금_링크,'_blank');보냄=true;$('소장').textContent='보냈어요 · 카드로 받기';return false} return true}
-$('소장').onclick=async()=>{if(!값치름())return;try{await SemiArtwork.save(지금재료(),지금(),'',false)}catch(e){alert('카드를 만들지 못했어요. 다시 눌러 주세요.')}};
+$('소장').onclick=async()=>{if(!값치름())return;try{let 뒤=null;try{뒤=await SEMI2027.backdrop(4,강제낮?'day':undefined)}catch(e){} SemiArtwork.deliver(카드그리기(뒤&&뒤.im,!!(뒤&&뒤.isDay)),지금재료(),false)}catch(e){alert('카드를 만들지 못했어요. 다시 눌러 주세요.')}};
 {const 해시=decodeURIComponent(location.hash).match(/^#장([1-4])$/); if(해시){ if(해시[1]>='3'){고른='모두';뽑기('모두')} if(해시[1]==='4')보이기(); else 장(+해시[1]) }
  if(decodeURIComponent(location.hash)==='#장3뽑음'){고른='모두';뽑기('모두');뽑기준비();장(3);$('손잡이').click()}}
 // 스스로 돌려 보는 시험: 주소 끝에 #시험
@@ -155,6 +155,6 @@ if(decodeURIComponent(location.hash)==='#시험'){const 결과=[];const 확인=(
     setTimeout(()=>{$('종이').click();document.querySelector('.재료들 button[data-m="자개"]').click();$('건너뛰기').click();확인('모두 길 + 건너뛰기',$('장4').classList.contains('켬')&&$('말').textContent.length>0);
      확인('고른 재료가 기억됨',지금재료()==='자개');let 카드=false;try{const c=카드그리기(null);카드=c.width===1080&&c.height===1350&&c.toDataURL('image/png').length>5000}catch(e){}확인('소장 카드 1080×1350',카드);
      let 넘침=0;for(const c in 칸)for(const 한 of 칸[c]){const k=document.createElement('canvas').getContext('2d');let 크기=68,줄들;do{k.font='500 '+크기+'px "Malgun Gothic",sans-serif';줄들=줄나눔(k,한[0],880);if(줄들.length*크기*1.5<=560)break;크기-=4}while(크기>30);if(줄들.length*크기*1.5>700)넘침++}확인('80개 모두 카드 안에 들어감',넘침===0);
-     확인('바탕화면 모듈 연결',!!(window.SEMI2027&&SEMI2027.wallpaper));확인('할인 가격 500원 → 0원',$('소장').querySelector('s').textContent==='500원'&&$('소장').querySelector('strong').textContent==='0원');확인('재료별 디자인 연결',$('장4').dataset.craft===지금재료());확인('공예 소장 카드',SemiCraft.collectible('자수',지금()).height===1350);확인('이름 칸·바탕화면 단추 없음',!$('이름')&&!$('바탕'));
+     확인('바탕화면 모듈 연결',!!(window.SEMI2027&&SEMI2027.wallpaper));확인('할인 가격 500원 → 0원',$('소장').querySelector('s').textContent==='500원'&&$('소장').querySelector('strong').textContent==='0원');확인('결과 화면은 원래 낮·밤 그림',!$('장4').dataset.craft&&!$('장4').classList.contains('그림글'));확인('재료 고르기 카드 세 장',document.querySelectorAll('#재료고름 .semi-sample').length===3);확인('이름 칸·바탕화면 단추 없음',!$('이름')&&!$('바탕'));
      const pre=document.createElement('pre');pre.id='시험결과';pre.textContent=결과.join('\n');document.body.appendChild(pre)},1300)},500)},1200)}
-</script></body></html>
+</script><script src="semi-material-choice.js"></script></body></html>
