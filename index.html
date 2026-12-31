@@ -90,7 +90,7 @@ body.그림있음 #가기{background:rgba(255,249,232,.2);border:1.5px solid rgb
   <div id="만드는중" style="display:none;flex-direction:column;align-items:center;gap:14px;width:100%"><canvas id="공예캔버스" width="540" height="720" aria-label="선택한 재료로 한마디가 만들어지는 모습"></canvas><div id="만드는말"></div><div class="막대"><i id="진행"></i></div><button id="건너뛰기" class="작게">건너뛰기</button></div>
 </div>
 
-</main><script src="semi-wallpaper.js?v=sun2027"></script><script src="semi-craft-v2.js"></script><script src="semi-artwork-v3.js?v=craft2027c"></script><script>
+</main><script src="semi-wallpaper.js?v=sun2027"></script><script src="semi-craft-v2.js"></script><script src="semi-artwork-v3.js?v=original2027"></script><script>
 // ── 고쳐 쓰는 값 ──
 const 설정={ 소장값:500, 송금_링크:'', 과정시간:8000, 저장이름:'올해의한마디2027_v2' };
 // 뽑기는 무료, 소장하기가 500원. 송금_링크가 비어 있으면 소장하기는 바로 저장된다(시범). 링크를 넣으면 송금 화면이 먼저 열리고, 돌아와서 한 번 더 누르면 저장된다.
@@ -135,7 +135,7 @@ function 보이기(){
  $('과정').classList.remove('켬');const 한=지금(),표시=SemiCraft.words(한),재=지금재료(),판=$('장4'),토큰=++작품토큰;
  작품캔버스=null;판.querySelector('#완성작품')?.remove();판.classList.remove('그림글');delete 판.dataset.pan;delete 판.dataset.craft;판.style.removeProperty('--craft-bg');
  $('말').textContent=표시[0];$('말').classList.toggle('라틴',SemiCraft.latin(한));$('원문').textContent=표시[2];$('출처').textContent=표시[1];
- if(재){판.dataset.craft=재;판.style.setProperty('--craft-bg','url("그림/4_한마디_'+재+'.jpg?v=art3")');판.style.setProperty('--craft-ink','#fff9eb');판.style.setProperty('--craft-shadow','0 2px 10px #1b173a');
+ if(재){판.dataset.craft=재;판.style.setProperty('--craft-bg','url("그림/'+재+'_원본.jpg?v=original2027")');판.style.setProperty('--craft-ink','#fff9eb');판.style.setProperty('--craft-shadow','0 2px 10px #1b173a');
  SemiArtwork.ensure(재).then(()=>{if(토큰!==작품토큰)return;작품캔버스=SemiArtwork.collectible(재,한,'',true);작품캔버스.id='완성작품';작품캔버스.setAttribute('aria-hidden','true');판.prepend(작품캔버스);판.classList.add('그림글')}).catch(()=>{});}
  장(4);
 }
@@ -169,4 +169,4 @@ if(decodeURIComponent(location.hash)==='#시험'){const 결과=[];const 확인=(
      let 넘침=0;for(const c in 칸)for(const 한 of 칸[c]){const k=document.createElement('canvas').getContext('2d');let 크기=68,줄들;do{k.font='500 '+크기+'px "Malgun Gothic",sans-serif';줄들=줄나눔(k,한[0],880);if(줄들.length*크기*1.5<=560)break;크기-=4}while(크기>30);if(줄들.length*크기*1.5>700)넘침++}확인('80개 모두 카드 안에 들어감',넘침===0);
      확인('바탕화면 모듈 연결',!!(window.SEMI2027&&SEMI2027.wallpaper));확인('할인 가격 500원 → 0원',$('소장').querySelector('s').textContent==='500원'&&$('소장').querySelector('strong').textContent==='0원');확인('고른 재료의 판이 결과 바탕',$('장4').dataset.craft===지금재료());확인('재료 고르기 카드 세 장',document.querySelectorAll('#재료고름 .semi-sample').length===3);확인('이름 칸·바탕화면 단추 없음',!$('이름')&&!$('바탕'));
      const pre=document.createElement('pre');pre.id='시험결과';pre.textContent=결과.join('\n');document.body.appendChild(pre)},1300)},500)},1200)}
-</script><script src="semi-material-choice.js?v=craft2027b"></script></body></html>
+</script><script src="semi-material-choice.js?v=original2027"></script></body></html>

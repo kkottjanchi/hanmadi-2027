@@ -22,9 +22,9 @@ document.head.appendChild(rule);
 root.classList.add('semi-material-panel');
 // Actual materials from existing artwork. Use close crops, not three little purple full-frame posters.
 const crops={
- '자개':{x:.68,y:.005,w:.31,h:.175}, // luminous cut-shell moon
- '자수':{x:.006,y:.005,w:.45,h:.23}, // pink embroidered blossoms and thread detail
- '칠보':{x:.006,y:.025,w:.43,h:.27} // gold metal outlines, pink enamel and green field
+ '자개':{x:.30,y:.83,w:.42,h:.17}, // iridescent shell path and hills
+ '자수':{x:0,y:.86,w:.32,h:.14}, // pink embroidered blossoms and thread detail
+ '칠보':{x:.05,y:.012,w:.39,h:.13} // metal wire and glossy colored enamel cloud
 };
 function install(){
  for(const button of root.querySelectorAll('button[data-m]')){
@@ -42,7 +42,7 @@ function install(){
    let sw=box.w,sh=box.h;if(sw/sh>ratio)sw=sh*ratio;else sh=sw/ratio;
    g.drawImage(im,box.x+(box.w-sw)/2,box.y+(box.h-sh)/2,sw,sh,0,0,canvas.width,canvas.height);
   };
-  im.src='그림/4_한마디_'+m+'.jpg?v=art3';
+  im.src='그림/'+m+'_원본.jpg?v=original2027';
  }
 }
 install();

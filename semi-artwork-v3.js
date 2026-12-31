@@ -6,7 +6,7 @@ const old=window.SemiCraft;
 const art={},ready={};
 const material=m=>mats.includes(m)?m:'자개';
 function ensure(m){m=material(m);if(!ready[m])ready[m]=new Promise((resolve,reject)=>{
- const i=new Image();i.onload=()=>{art[m]=i;resolve(i)};i.onerror=()=>reject(new Error('소재 이미지를 불러오지 못했습니다'));i.src='그림/4_한마디_'+m+'.jpg?v=art3';
+ const i=new Image();i.onload=()=>{art[m]=i;resolve(i)};i.onerror=()=>reject(new Error('소재 이미지를 불러오지 못했습니다'));i.src='그림/'+m+'_원본.jpg?v=original2027';
  });return ready[m]}
 for(const m of mats)ensure(m).catch(()=>{});
 function surface(x,im,w,h){
