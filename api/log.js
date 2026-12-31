@@ -17,6 +17,6 @@ module.exports = async (req, res) => {
   const 줄 = [한국, b.id, b.ev, 짧게(b.길, 10), 짧게(b.창, 10), 짧게(b.번, 4), 짧게(b.출처, 60), 짧게(b.재료, 6), 짧게(b.낮, 2), 기기, 앱, 짧게(req.headers['x-vercel-ip-country'], 4)];
   const 이름 = 'log/' + 한국.slice(0, 10) + '/' + 줄.map(encodeURIComponent).join('~') + '.json';
   try { await put(이름, JSON.stringify(줄), { access: 'private', addRandomSuffix: true, contentType: 'application/json' }); }
-  catch (e) { return res.status(500).end(); }
+  catch (e) { console.error('기록 저장 실패', e && e.message); return res.status(500).end(); }
   res.status(204).end();
 };
