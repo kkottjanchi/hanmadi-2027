@@ -6,6 +6,10 @@ const palettes={
  '칠보':{base:['#dceae6','#afcfc7','#76adab'],ink:'#183d44',line:'#9a7842',petal:['#a94a58','#eaa486','#f0d38d','#717cac'],leaf:['#297b79','#589a9e'],stem:'#a17a40'}
 };
 const mats=Object.keys(palettes),mat=m=>mats.includes(m)?m:'자개';
+// 실제 공예 그림(그림/4_한마디_<재료>.jpg)이 있으면 임시 캔버스 그림보다 먼저 쓴다. 없으면 아래 캔버스 그림 그대로.
+const real={},realInk='#fff9ea';
+for(const m of mats){const im=new Image();im.onload=()=>{real[m]=im;const el=document.querySelector('[data-craft="'+m+'"]');if(el)showResult(el,m);document.querySelectorAll('.재료들 button[data-m="'+m+'"] canvas').forEach(c=>draw(c,m))};im.src='그림/4_한마디_'+m+'.jpg'}
+function cover(x,im,W,H){const k=Math.max(W/im.naturalWidth,H/im.naturalHeight),w=im.naturalWidth*k,h=im.naturalHeight*k;x.drawImage(im,(W-w)/2,(H-h)/2,w,h)}
 const random=()=>{let s=8313;return()=>((s=(s*1664525+1013904223)>>>0)/4294967296)};
 const latin=q=>/호라티우스|베르길리우스|세네카/.test(q[1]||'')&&!!q[2];
 function words(q){return latin(q)?[q[2],q[1],q[0]]:[q[0],q[1],q[2]||'']}
@@ -33,6 +37,7 @@ function leaf(x,m,p,cx,cy,a,s,k){x.save();x.translate(cx,cy);x.rotate(a);x.scale
 function blossom(x,m,p,cx,cy,s,k,progress){const n=Math.max(0,Math.min(5,Math.ceil(progress*5)));for(let i=0;i<n;i++)petal(x,m,p,cx,cy,i*Math.PI*2/5+k*.19,s,k+i);if(n){x.fillStyle=m==='자수'?'#d8af58':'#e4c372';x.beginPath();x.arc(cx,cy,6*s,0,Math.PI*2);x.fill();x.fillStyle=m==='칠보'?'#faf2cc':'#fff1b1';for(let j=0;j<4;j++){x.beginPath();x.arc(cx+Math.cos(j*1.57)*3*s,cy+Math.sin(j*1.57)*3*s,1.2*s,0,6.29);x.fill()}}}
 function draw(c,m,progress=1){
  m=mat(m);const p=palettes[m],x=c.getContext('2d'),W=c.width,H=c.height;const rand=random();
+ if(real[m]&&progress>=1){x.clearRect(0,0,W,H);cover(x,real[m],W,H);return}
  x.clearRect(0,0,W,H);const g=x.createLinearGradient(0,0,W,H);p.base.forEach((v,i)=>g.addColorStop(i*.5,v));x.fillStyle=g;x.fillRect(0,0,W,H);
  // Cloth warp/weft or subtle polished mineral grain. No distracting central ornament.
  if(m==='자수'){for(let i=0;i<W;i+=4){x.fillStyle=i%8===0?'#fff9ef50':'#8a72571b';x.fillRect(i,0,1,H)}for(let j=0;j<H;j+=4){x.fillStyle=j%8===0?'#fffdf446':'#90775a1c';x.fillRect(0,j,W,1)}}
@@ -57,12 +62,14 @@ function draw(c,m,progress=1){
  const pieces=branches.flatMap(b=>b.leaves.map(a=>['leaf',...a]).concat(b.nodes.map(a=>['flower',...a])));
  for(let i=0;i<pieces.length;i++){const z=pieces[i],q=Math.max(0,Math.min(1,(progress-.13-i*.022)*3.8));if(!q)continue;if(z[0]==='leaf'){x.save();x.globalAlpha=q;leaf(x,m,p,z[1],z[2],z[3],z[4],i);x.restore()}else blossom(x,m,p,z[1],z[2],z[3],i,q)}
  x.restore();
+ // 조립이 끝나갈 때 실제 공예 그림으로 스며든다
+ if(real[m]&&progress>.7){x.save();x.globalAlpha=(progress-.7)/.3;cover(x,real[m],W,H);x.restore()}
 }
 function render(c,m,q,name='',progress=1){
  draw(c,m,progress);if(!q)return c;
  const p=palettes[mat(m)],x=c.getContext('2d'),W=c.width,H=c.height,ratio=W/1080;
- const t=words(q),isLatin=latin(q);x.textAlign='center';x.textBaseline='top';x.fillStyle=p.ink;
- x.shadowColor=m==='자개'?'#20203c':'#fff6';x.shadowBlur=6*ratio;
+ const t=words(q),isLatin=latin(q),onReal=!!real[mat(m)]&&progress>.85;x.textAlign='center';x.textBaseline='top';x.fillStyle=onReal?realInk:p.ink;
+ x.shadowColor=onReal?'#0b0d22':(m==='자개'?'#20203c':'#fff6');x.shadowBlur=(onReal?14:6)*ratio;
  const ff=isLatin?'Georgia, serif':'"Malgun Gothic","Apple SD Gothic Neo",sans-serif';
  let s=64*ratio,lines,small,source,total;
  for(;s>=30*ratio;s-=2*ratio){x.font=(isLatin?'500 ':'600 ')+s+'px '+ff;lines=wrap(x,t[0],W*.83);
@@ -77,7 +84,7 @@ function render(c,m,q,name='',progress=1){
 }
 function background(m){const c=document.createElement('canvas');c.width=720;c.height=1560;draw(c,m);return c.toDataURL('image/jpeg',.91)}
 function preview(m){const c=document.createElement('canvas');c.width=270;c.height=360;draw(c,m);return c}
-function showResult(el,m){m=mat(m);el.dataset.craft=m;el.style.setProperty('--craft-bg','url("'+background(m)+'")');el.style.setProperty('--craft-ink',palettes[m].ink)}
+function showResult(el,m){m=mat(m);el.dataset.craft=m;el.style.setProperty('--craft-bg','url("'+(real[m]?real[m].src:background(m))+'")');el.style.setProperty('--craft-ink',real[m]?realInk:palettes[m].ink);el.style.setProperty('--craft-shadow',real[m]?'0 2px 12px #0b0d22':'none')}
 function animation(canvas,m,q,p){render(canvas,m,p>.48?q:null,'',Math.min(1,p))}
 function collectible(m,q,name='',wall=false){const c=document.createElement('canvas');c.width=1080;c.height=wall?2340:1350;return render(c,m,q,name)}
 async function save(m,q,name='',wall=false){if(document.fonts?.ready)await document.fonts.ready;const c=collectible(m,q,name,wall);const blob=await new Promise(r=>c.toBlob(r,'image/png'));if(!blob)throw Error('저장 실패');
