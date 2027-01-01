@@ -9,9 +9,10 @@ module.exports = async (req, res) => {
   줄들.sort((a, b) => a[0] < b[0] ? -1 : 1);
   const 칸 = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
   const 머리 = ['시각(한국)', '사람번호', '한 일', '길', '문장 창고', '문장 번호', '출처', '재료', '낮밤', '기기', '앱', '나라'];
-  const csv = '\ufeff' + [머리].concat(줄들).map(r => r.map(칸).join(',')).join('\r\n');
+  const 시트용 = req.query.sheet === '1'; // 구글 시트가 읽어 갈 때는 맨 앞 표시 글자와 내려받기 머리말을 뺀다
+  const csv = (시트용 ? '' : '\ufeff') + [머리].concat(줄들).map(r => r.map(칸).join(',')).join('\r\n');
   res.setHeader('Content-Type', 'text/csv; charset=utf-8');
-  res.setHeader('Content-Disposition', "attachment; filename*=UTF-8''" + encodeURIComponent('올해의한마디_사용기록.csv'));
+  if (!시트용) res.setHeader('Content-Disposition', "attachment; filename*=UTF-8''" + encodeURIComponent('올해의한마디_사용기록.csv'));
   res.setHeader('Cache-Control', 'no-store');
   res.status(200).send(csv);
 };
