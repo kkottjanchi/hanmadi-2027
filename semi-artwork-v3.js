@@ -141,16 +141,17 @@ function deliver(c,m,wall){
  const filename='2027_올해의한마디_'+material(m)+(wall?'_배경화면':'_소장카드');
  const fail=()=>alert('카드를 만들지 못했어요. 다시 눌러 주세요.');
  // 컴퓨터: 원래대로 바로 내려받기
- const local=()=>c.toBlob(blob=>{if(!blob)return fail();const url=URL.createObjectURL(blob);createModal(url,filename+'.png')},'image/png');
+ const local=()=>new Promise(done=>c.toBlob(blob=>{if(!blob){fail();return done()}const url=URL.createObjectURL(blob);createModal(url,filename+'.png');done()},'image/png'));
  if(!matchMedia('(pointer:coarse)').matches&&!/KAKAOTALK|Instagram|NAVER|FBAN|FBAV| Line\//i.test(navigator.userAgent))return local();
  // 휴대폰(카카오톡 안 포함): 화면 안에서 만든 그림은 사진첩에 저장이 안 되므로, 서버에 잠깐 맡겨 진짜 주소의 그림으로 보여 준다(운영 수정).
  // 그러면 "이미지 저장" 단추와 길게 눌러 저장이 둘 다 된다.
- c.toBlob(async blob=>{if(!blob)return fail();
+ return new Promise(done=>c.toBlob(async blob=>{if(!blob){fail();return done()}
   try{const r=await fetch('https://olhae.vercel.app/api/card',{method:'POST',headers:{'content-type':'image/jpeg'},body:blob});if(!r.ok)throw 0;const id=(await r.json()).id;
-   const url='https://olhae.vercel.app/api/card?id='+id;const link=createModal(url,filename+'.jpg');link.href=url+'&dl=1';
+   const url='https://olhae.vercel.app/api/card?id='+id;await new Promise(ok=>{const pre=new Image();pre.onload=pre.onerror=ok;setTimeout(ok,8000);pre.src=url});const link=createModal(url,filename+'.jpg');link.href=url+'&dl=1';
    link.onclick=ev=>{try{const f=new File([blob],filename+'.jpg',{type:'image/jpeg'});if(navigator.canShare&&navigator.canShare({files:[f]})){ev.preventDefault();navigator.share({files:[f]}).catch(e=>{if(e&&e.name!=='AbortError')location.href=url+'&dl=1'})}}catch(e){}};
-  }catch(e){local()}
- },'image/jpeg',0.93);
+   done();
+  }catch(e){local().then(done)}
+ },'image/jpeg',0.9));
 }
 function save(m,q,name='',wall=false){
  m=material(m);
