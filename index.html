@@ -72,11 +72,26 @@ body.그림있음 #가기{background:rgba(255,249,232,.2);border:1.5px solid rgb
 #장4[data-craft="칠보"]{background-size:cover!important;background-position:center top!important;padding-bottom:4.65dvh}
 #장4[data-craft="칠보"] .줄{gap:1.9vw}
 #장4[data-craft="칠보"] .줄 button{color:#fff9eb;background:#176271b0;border:1px solid #ffffff47;border-radius:999px;font-size:clamp(11px,2.8vw,15px);padding:7px 10px;box-shadow:0 2px 13px #092d3933}
-/* 소장하기는 어느 바탕에서도 보이는 또렷한 단추로 — 운영 수정 */
-#장4 .밑 .줄{gap:10px!important;flex-wrap:wrap!important;align-items:center}
-#장4 .밑 .줄 #소장{background:#fffaf0!important;color:#241f3c!important;text-shadow:none!important;text-decoration:none!important;border:0!important;border-radius:999px!important;font-size:17px!important;font-weight:700!important;padding:13px 26px!important;box-shadow:0 4px 18px rgba(20,15,50,.35)!important;white-space:nowrap}
-#장4 .밑 .줄 #소장 s{opacity:.55;font-weight:500}
-#장4 .밑 .줄 #다른길{background:rgba(24,22,48,.55)!important;color:#fff9ed!important;text-shadow:none!important;text-decoration:none!important;border:0!important;border-radius:999px!important;font-size:14px!important;font-weight:600!important;padding:10px 16px!important;white-space:nowrap}
+/* 꿈길의 작은 패 — 조각의 모서리, 실의 가장자리, 유약의 테두리 */
+#장4 .밑 .줄{--패바탕:#173f40;--패먹:#f1fff9;--패선:#9ccec5;--패결:#c8eee5;display:flex;flex-wrap:nowrap;gap:8px;align-items:stretch;width:100%}
+#장4[data-craft="자수"] .밑 .줄{--패바탕:#693c32;--패먹:#fff3e5;--패선:#e7af92;--패결:#ffd1ae}
+#장4[data-craft="칠보"] .밑 .줄{--패바탕:#073c39;--패먹:#fff1ce;--패선:#bdab71;--패결:#ebd99f}
+#장4 .밑 .줄 #소장,#장4 .밑 .줄 #다른길{position:relative;isolation:isolate;min-width:0;min-height:48px;margin:0;padding:11px 8px;color:var(--패먹);background:var(--패바탕);border:1px solid var(--패선);border-radius:2px 9px 2px 9px;font-size:12px;line-height:1.4;font-weight:600;white-space:nowrap;text-decoration:none;text-shadow:none;box-shadow:0 2px 0 #071e2580,inset 0 0 0 3px var(--패바탕),inset 0 0 0 4px #ffffff18;transition:transform .18s ease,box-shadow .18s ease;overflow:hidden}
+#장4 .밑 .줄 #소장{flex:1.15;font-weight:700}
+#장4 .밑 .줄 #다른길{flex:1;font-weight:500}
+#장4 .밑 .줄 #소장::before,#장4 .밑 .줄 #다른길::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.12;background:repeating-linear-gradient(118deg,transparent 0 7px,var(--패결) 7px 8px,transparent 8px 19px)}
+#장4[data-craft="자수"] .밑 .줄 #소장,#장4[data-craft="자수"] .밑 .줄 #다른길{border-radius:3px;border-style:dashed;box-shadow:0 2px 0 #47251f80,inset 0 0 0 3px var(--패바탕),inset 0 0 0 4px #e7af9233}
+#장4[data-craft="자수"] .밑 .줄 #소장::before,#장4[data-craft="자수"] .밑 .줄 #다른길::before{background:repeating-linear-gradient(0deg,transparent 0 3px,var(--패결) 3px 4px);opacity:.07}
+#장4[data-craft="칠보"] .밑 .줄 #소장,#장4[data-craft="칠보"] .밑 .줄 #다른길{border-radius:6px 2px 6px 2px;box-shadow:0 2px 0 #031f20,inset 0 0 0 3px var(--패바탕),inset 0 0 0 4px #bdab7155}
+#장4 .밑 .줄 #소장 .가격{white-space:nowrap}
+#장4 .밑 .줄 #소장 s{opacity:1;color:var(--패선);font-size:10px;font-weight:500;margin:0 .2em}
+#장4 .밑 .줄 #소장 strong{font-size:13px;margin-left:.1em}
+#장4 .밑 .줄 #소장:focus-visible,#장4 .밑 .줄 #다른길:focus-visible{outline:2px solid var(--패먹);outline-offset:3px;box-shadow:0 0 0 5px var(--패바탕)}
+#장4 .밑 .줄 #소장:active,#장4 .밑 .줄 #다른길:active{transform:translateY(2px)}
+#장4 .밑 .줄 #소장[aria-busy="true"]{cursor:progress;padding-bottom:15px;box-shadow:inset 0 0 0 3px var(--패바탕),inset 0 0 0 4px var(--패선)}
+#장4 .밑 .줄 #소장[aria-busy="true"]::after{content:"";position:absolute;left:10px;right:10px;bottom:6px;height:3px;background:repeating-linear-gradient(90deg,var(--패결) 0 9px,transparent 9px 14px);transform-origin:left;animation:꿈길잇기 1.8s ease-in-out infinite}
+@keyframes 꿈길잇기{0%{clip-path:inset(0 88% 0 0);opacity:.5}65%{clip-path:inset(0 0 0 0);opacity:1}100%{clip-path:inset(0 0 0 0);opacity:.5}}
+@media(prefers-reduced-motion:reduce){#장4 .밑 .줄 #소장,#장4 .밑 .줄 #다른길{transition:none}#장4 .밑 .줄 #소장[aria-busy="true"]::after{animation:none;clip-path:none;opacity:1}}
 </style></head><body><main>
 
 <section id="장1" class="켬"><p class="해">2027</p><h1>올해의 한마디</h1>
@@ -173,7 +188,7 @@ function 카드그리기(배경,낮){const 한=SemiCraft.words(지금());const c
 function 값치름(){ if(설정.송금_링크&&!보냄){window.open(설정.송금_링크,'_blank');보냄=true;$('소장').textContent='보냈어요 · 카드로 받기';return false} return true}
 async function 소장그림(){try{const 재=지금재료();if(재){await SemiArtwork.ensure(재);const c=작품캔버스||SemiArtwork.collectible(재,지금(),'',true);await SemiArtwork.deliver(c,재,false);return}const 뒤=await SEMI2027.backdrop(4);await SemiArtwork.deliver(카드그리기(뒤&&뒤.im,!!(뒤&&뒤.isDay)),재,false)}catch(e){alert('카드를 만들지 못했어요. 다시 눌러 주세요.')}};
 let 소장중=false; // 만드는 동안 다시 눌러도 한 번만. 기다리는 동안 단추에 안내 글을 띄운다(글은 임시, 모양은 챗지피티 몫)
-$('소장').onclick=async()=>{if(소장중||!값치름())return;소장중=true;const 단추=$('소장'),원래=단추.innerHTML;단추.textContent='카드를 만들고 있어요… 잠시만요';단추.setAttribute('aria-busy','true');
+$('소장').onclick=async()=>{if(소장중||!값치름())return;소장중=true;const 단추=$('소장'),원래=단추.innerHTML;단추.textContent='한마디를 새기는 중…';단추.setAttribute('aria-busy','true');
   남기기('소장누름',Object.assign(남길문장(),{재료:지금재료()}));try{await 소장그림()}finally{단추.innerHTML=원래;단추.removeAttribute('aria-busy');소장중=false}};
 {const 해시=decodeURIComponent(location.hash).match(/^#장([1-4])(자개|자수|칠보)?(소장)?낮?$/); if(해시){ if(해시[3])setTimeout(()=>$('소장').click(),1500); if(해시[1]>='3'){고른='모두';뽑기('모두')} if(해시[1]==='4'){if(해시[2]){const r=기록.읽기();r[고른][2]=해시[2];기록.쓰기(r)}보이기()} else 장(+해시[1]) }
  if(decodeURIComponent(location.hash)==='#장3뽑음'){고른='모두';뽑기('모두');뽑기준비();장(3);$('손잡이').click()}}
