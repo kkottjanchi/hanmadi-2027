@@ -140,7 +140,9 @@ function createModal(data,filename){
 function deliver(c,m,wall){
  const filename='2027_올해의한마디_'+material(m)+(wall?'_배경화면':'_소장카드')+'.png';
  c.toBlob(blob=>{if(!blob){alert('카드를 만들지 못했어요. 다시 눌러 주세요.');return}
- const url=URL.createObjectURL(blob);createModal(url,filename);
+ const url=URL.createObjectURL(blob);const link=createModal(url,filename);
+ // 휴대폰: 공유 창으로 사진첩에 저장(운영 수정). 공유가 안 되는 곳에서는 원래대로 내려받는다.
+ link.onclick=ev=>{try{const f=new File([blob],filename,{type:'image/png'});if(matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[f]})){ev.preventDefault();navigator.share({files:[f]}).catch(e=>{if(e&&e.name!=='AbortError'){const t=document.createElement('a');t.href=url;t.download=filename;document.body.append(t);t.click();t.remove()}})}}catch(e){}};
  },'image/png');
 }
 function save(m,q,name='',wall=false){
