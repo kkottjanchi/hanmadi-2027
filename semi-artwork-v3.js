@@ -138,12 +138,19 @@ function createModal(data,filename){
  return a;
 }
 function deliver(c,m,wall){
- const filename='2027_올해의한마디_'+material(m)+(wall?'_배경화면':'_소장카드')+'.png';
- c.toBlob(blob=>{if(!blob){alert('카드를 만들지 못했어요. 다시 눌러 주세요.');return}
- const url=URL.createObjectURL(blob);const link=createModal(url,filename);
- // 휴대폰: 공유 창으로 사진첩에 저장(운영 수정). 공유가 안 되는 곳에서는 원래대로 내려받는다.
- link.onclick=ev=>{try{const f=new File([blob],filename,{type:'image/png'});if(matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[f]})){ev.preventDefault();navigator.share({files:[f]}).catch(e=>{if(e&&e.name!=='AbortError'){const t=document.createElement('a');t.href=url;t.download=filename;document.body.append(t);t.click();t.remove()}})}}catch(e){}};
- },'image/png');
+ const filename='2027_올해의한마디_'+material(m)+(wall?'_배경화면':'_소장카드');
+ const fail=()=>alert('카드를 만들지 못했어요. 다시 눌러 주세요.');
+ // 컴퓨터: 원래대로 바로 내려받기
+ const local=()=>c.toBlob(blob=>{if(!blob)return fail();const url=URL.createObjectURL(blob);createModal(url,filename+'.png')},'image/png');
+ if(!matchMedia('(pointer:coarse)').matches&&!/KAKAOTALK|Instagram|NAVER|FBAN|FBAV| Line\//i.test(navigator.userAgent))return local();
+ // 휴대폰(카카오톡 안 포함): 화면 안에서 만든 그림은 사진첩에 저장이 안 되므로, 서버에 잠깐 맡겨 진짜 주소의 그림으로 보여 준다(운영 수정).
+ // 그러면 "이미지 저장" 단추와 길게 눌러 저장이 둘 다 된다.
+ c.toBlob(async blob=>{if(!blob)return fail();
+  try{const r=await fetch('https://olhae.vercel.app/api/card',{method:'POST',headers:{'content-type':'image/jpeg'},body:blob});if(!r.ok)throw 0;const id=(await r.json()).id;
+   const url='https://olhae.vercel.app/api/card?id='+id;const link=createModal(url,filename+'.jpg');link.href=url+'&dl=1';
+   link.onclick=ev=>{try{const f=new File([blob],filename+'.jpg',{type:'image/jpeg'});if(navigator.canShare&&navigator.canShare({files:[f]})){ev.preventDefault();navigator.share({files:[f]}).catch(e=>{if(e&&e.name!=='AbortError')location.href=url+'&dl=1'})}}catch(e){}};
+  }catch(e){local()}
+ },'image/jpeg',0.93);
 }
 function save(m,q,name='',wall=false){
  m=material(m);

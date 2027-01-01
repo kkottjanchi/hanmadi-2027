@@ -77,9 +77,6 @@ body.그림있음 #가기{background:rgba(255,249,232,.2);border:1.5px solid rgb
 #장4 .밑 .줄 #소장{background:#fffaf0!important;color:#241f3c!important;text-shadow:none!important;text-decoration:none!important;border:0!important;border-radius:999px!important;font-size:17px!important;font-weight:700!important;padding:13px 26px!important;box-shadow:0 4px 18px rgba(20,15,50,.35)!important;white-space:nowrap}
 #장4 .밑 .줄 #소장 s{opacity:.55;font-weight:500}
 #장4 .밑 .줄 #다른길{background:rgba(24,22,48,.55)!important;color:#fff9ed!important;text-shadow:none!important;text-decoration:none!important;border:0!important;border-radius:999px!important;font-size:14px!important;font-weight:600!important;padding:10px 16px!important;white-space:nowrap}
-#앱속안내{position:fixed;inset:0;z-index:120;background:rgba(14,12,36,.93);color:#fff;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:26px;text-align:center;text-shadow:none}
-#앱속안내.켬{display:flex}#앱속안내 p{margin:0;font-size:16px;line-height:1.7}#앱속안내 button{font:inherit;border-radius:999px;border:0;padding:14px 26px;font-weight:700}
-#앱속안내 .밖{background:#fffaf0;color:#241f3c;font-size:17px}#앱속안내 .안{background:transparent;color:#fff;border:1.5px solid #fff8;font-size:14px;font-weight:500}
 </style></head><body><main>
 
 <section id="장1" class="켬"><p class="해">2027</p><h1>올해의 한마디</h1>
@@ -98,13 +95,12 @@ body.그림있음 #가기{background:rgba(255,249,232,.2);border:1.5px solid rgb
 <section id="장4"><div id="말"></div><div id="원문"></div><div id="출처"></div>
   <div class="밑"><div class="줄"><button id="소장" class="작게">소장하기 <span class="가격"><s>500원</s> <strong>0원</strong></span></button><button id="다른길" class="작게">다른 길에서 뽑기</button></div></div></section>
 
-<div id="앱속안내"><p id="앱속글"></p><button class="밖" id="밖으로">다른 브라우저로 열어 저장하기</button><button class="안" id="여기서">여기서 그냥 저장해 보기</button><button class="안" id="앱속닫기">닫기</button></div>
 <div class="과정" id="과정">
   <div id="재료고름"><h2>어떤 재료로 간직할까요?</h2><div class="재료들"><button data-m="자개"><span>자개</span></button><button data-m="자수"><span>자수</span></button><button data-m="칠보"><span>칠보</span></button></div></div>
   <div id="만드는중" style="display:none;flex-direction:column;align-items:center;gap:14px;width:100%"><canvas id="공예캔버스" width="540" height="720" aria-label="선택한 재료로 한마디가 만들어지는 모습"></canvas><div id="만드는말"></div><div class="막대"><i id="진행"></i></div><button id="건너뛰기" class="작게">건너뛰기</button></div>
 </div>
 
-</main><script src="semi-wallpaper.js?v=sun2027"></script><script src="semi-craft-v2.js"></script><script src="semi-artwork-v3.js?v=enamelFinal2027"></script><script>
+</main><script src="semi-wallpaper.js?v=sun2027"></script><script src="semi-craft-v2.js"></script><script src="semi-artwork-v3.js?v=save0101"></script><script>
 // ── 고쳐 쓰는 값 ──
 const 설정={ 소장값:500, 송금_링크:'', 과정시간:8000, 저장이름:'올해의한마디2027_v2' };
 // 뽑기는 무료, 소장하기가 500원. 송금_링크가 비어 있으면 소장하기는 바로 저장된다(시범). 링크를 넣으면 송금 화면이 먼저 열리고, 돌아와서 한 번 더 누르면 저장된다.
@@ -115,7 +111,7 @@ let 고른=null, 돎=null;
 const 기록={읽기(){try{return JSON.parse(localStorage.getItem(설정.저장이름)||'{}')}catch(e){return {}}},쓰기(v){try{localStorage.setItem(설정.저장이름,JSON.stringify(v))}catch(e){}}};
 // 익명 사용 기록: 기기마다 무작위 번호 하나. 이름·연락처는 받지 않는다. 시험·내 컴퓨터에서는 보내지 않는다
 const 기록주소='https://olhae.vercel.app/api/log';
-function 남기기(ev,더){try{if(location.protocol==='file:'||location.hostname==='127.0.0.1'||location.hostname==='localhost'||(decodeURIComponent(location.hash).length>1&&decodeURIComponent(location.hash).indexOf('#받기=')!==0))return;
+function 남기기(ev,더){try{if(location.protocol==='file:'||location.hostname==='127.0.0.1'||location.hostname==='localhost'||decodeURIComponent(location.hash).length>1)return;
   let id=localStorage.getItem('올해의한마디_번호');if(!id){id=((crypto.randomUUID&&crypto.randomUUID())||(Math.random().toString(36).slice(2)+Date.now().toString(36))).replace(/[^A-Za-z0-9]/g,'').slice(0,16);localStorage.setItem('올해의한마디_번호',id)}
   const 몸=JSON.stringify(Object.assign({id,ev,낮:document.body.classList.contains('semi-day')?'낮':'밤'},더||{}));
   if(!(navigator.sendBeacon&&navigator.sendBeacon(기록주소,new Blob([몸],{type:'text/plain'}))))fetch(기록주소,{method:'POST',body:몸,keepalive:true,headers:{'content-type':'text/plain'}}).catch(()=>{})}catch(e){}}
@@ -176,21 +172,7 @@ function 카드그리기(배경,낮){const 한=SemiCraft.words(지금());const c
 // 값 치르기: 송금 링크가 있으면 먼저 송금 화면을 열고, 돌아와서 다시 누르면 드린다. 없으면(시범) 바로 드린다.
 function 값치름(){ if(설정.송금_링크&&!보냄){window.open(설정.송금_링크,'_blank');보냄=true;$('소장').textContent='보냈어요 · 카드로 받기';return false} return true}
 async function 소장그림(){try{const 재=지금재료();if(재){await SemiArtwork.ensure(재);const c=작품캔버스||SemiArtwork.collectible(재,지금(),'',true);SemiArtwork.deliver(c,재,false);return}const 뒤=await SEMI2027.backdrop(4);SemiArtwork.deliver(카드그리기(뒤&&뒤.im,!!(뒤&&뒤.isDay)),재,false)}catch(e){alert('카드를 만들지 못했어요. 다시 눌러 주세요.')}};
-// 카카오톡·인스타그램 같은 앱 속 화면은 그림 저장이 막혀 있다. 같은 한마디를 바깥 브라우저(크롬·사파리)로 넘겨 거기서 저장하게 한다
-const 앱속이름=(u=>/KAKAOTALK/i.test(u)?'카카오톡':/Instagram/i.test(u)?'인스타그램':/NAVER\(inapp/i.test(u)?'네이버':/FBAN|FBAV/i.test(u)?'페이스북':/ Line\//i.test(u)?'라인':'')(navigator.userAgent);
-function 받기주소(){const [창,번]=기록.읽기()[고른];return location.origin+location.pathname+'#받기='+encodeURIComponent([고른,창,번,지금재료()].join('.'))}
-function 밖으로열기(){const 주소=받기주소(),안드=/Android/i.test(navigator.userAgent);
-  if(앱속이름==='카카오톡')location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(주소);
-  else if(안드)location.href='intent://'+주소.replace(/^https?:\/\//,'')+'#Intent;scheme=https;end';
-  else{try{navigator.clipboard.writeText(주소)}catch(e){} $('앱속글').textContent='주소를 복사했어요. 사파리나 크롬을 열어 주소 칸에 붙여 넣으면 같은 한마디가 나옵니다.'}}
-$('밖으로').onclick=()=>{남기기('소장누름',Object.assign(남길문장(),{재료:지금재료()+'·밖으로'}));밖으로열기()};
-$('여기서').onclick=()=>{$('앱속안내').classList.remove('켬');소장그림()};
-$('앱속닫기').onclick=()=>$('앱속안내').classList.remove('켬');
-$('소장').onclick=()=>{if(!값치름())return;남기기('소장누름',Object.assign(남길문장(),{재료:지금재료()}));
-  if(앱속이름){$('앱속글').textContent=앱속이름+' 안에서는 사진 저장이 막혀 있어요. 아래 단추를 누르면 같은 한마디가 크롬이나 사파리에서 열리고, 거기서 저장됩니다.';$('앱속안내').classList.add('켬');return}
-  소장그림()};
-{const 받=decodeURIComponent(location.hash).match(/^#받기=([^.]+)\.([^.]+)\.(\d+)\.(자개|자수|칠보)?$/);
- if(받&&칸[받[2]]&&칸[받[2]][+받[3]]&&길.some(g=>g[0]===받[1])){const r=기록.읽기();r[받[1]]=[받[2],+받[3],받[4]||''];기록.쓰기(r);고른=받[1];history.replaceState(null,'',location.pathname);보이기();setTimeout(소장그림,900)}}
+$('소장').onclick=()=>{if(!값치름())return;남기기('소장누름',Object.assign(남길문장(),{재료:지금재료()}));소장그림()};
 {const 해시=decodeURIComponent(location.hash).match(/^#장([1-4])(자개|자수|칠보)?(소장)?낮?$/); if(해시){ if(해시[3])setTimeout(()=>$('소장').click(),1500); if(해시[1]>='3'){고른='모두';뽑기('모두')} if(해시[1]==='4'){if(해시[2]){const r=기록.읽기();r[고른][2]=해시[2];기록.쓰기(r)}보이기()} else 장(+해시[1]) }
  if(decodeURIComponent(location.hash)==='#장3뽑음'){고른='모두';뽑기('모두');뽑기준비();장(3);$('손잡이').click()}}
 // 스스로 돌려 보는 시험: 주소 끝에 #시험
